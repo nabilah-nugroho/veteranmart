@@ -18,3 +18,6 @@ Route::middleware(['auth', AdminMiddleware::class])
     ->group(function () {
         Route::resource('meeting-points', MeetingPointController::class)->except(['show']);
     });
+Route::view('/produk', 'products.index')->name('products.index'); //untuk katalog
+
+require __DIR__.'/favorites.php';
