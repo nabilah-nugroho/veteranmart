@@ -37,5 +37,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             ProductSeeder::class,
         ]);
+        //data awal titik temu
+        $this->call(MeetingPointSeeder::class);
     }
 }
