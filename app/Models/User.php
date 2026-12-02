@@ -46,4 +46,24 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    // ==========================================
+    // TAMBAHKAN RELASI DI DALAM CLASS INI
+    // ==========================================
+    
+    public function buyerOrders() {
+        return $this->hasMany(Order::class, 'buyer_id');
+    }
+
+    public function sellerOrders() {
+        return $this->hasMany(Order::class, 'seller_id');
+    }
+
+    public function reviewsGiven() {
+        return $this->hasMany(Review::class, 'reviewer_id');
+    }
+
+    public function reviewsReceived() {
+        return $this->hasMany(Review::class, 'reviewee_id');
+    }
 }
