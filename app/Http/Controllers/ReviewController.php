@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\Review;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class ReviewController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $query = Review::with(['order', 'reviewer', 'reviewee']);
+
+        if ($request->filled('reviewee_id')) {
+            $query->where('reviewee_id', $request->integer('reviewee_id'));
+        }
+
+        if ($request->filled('order_id')) {
+            $query->where('order_id', $request->integer('order_id'));
+        }
+
+        return response()->json([
+            'data' => $query->latest()->get(),
+        ]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'order_id' => ['required', 'exists:orders,id'],
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $user = $request->user();
+        $order = Order::findOrFail($validated['order_id']);
+
+        if ((int) $order->buyer_id !== (int) $user->id) {
+            return response()->json([
+                'message' => 'Hanya buyer pada order ini yang dapat memberikan review.',
+            ], 403);
+        }
+
+        if ($order->status !== 'completed') {
+            return response()->json([
+                'message' => 'Review hanya dapat diberikan setelah order berstatus completed.',
+            ], 422);
+        }
+
+        $alreadyReviewed = Review::where('order_id', $order->id)
+            ->where('reviewer_id', $user->id)
+            ->exists();
+
+        if ($alreadyReviewed) {
+            return response()->json([
+                'message' => 'Anda sudah memberikan review untuk order ini.',
+            ], 422);
+        }
+
+        $review = Review::create([
+            'order_id' => $order->id,
+            'reviewer_id' => $user->id,
+            'reviewee_id' => $order->seller_id,
+            'rating' => (int) $validated['rating'],
+            'comment' => $validated['comment'] ?? null,
+        ]);
+
+        return response()->json([
+            'message' => 'Review berhasil ditambahkan.',
+            'data' => $review->load(['order', 'reviewer', 'reviewee']),
+        ], 201);
+    }
+}

@@ -1,11 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MeetingPointController;
 use App\Http\Controllers\RegisteredUserController;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('landing'))->name('landing');
 Route::get('/login', [AuthController::class, 'create'])->name('login');
@@ -43,8 +44,18 @@ Route::post('/email/verification-notification', function (Request $request) {
 })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
 Route::view('/dashboard', 'dashboard')->middleware(['auth', 'verified'])->name('dashboard');
+Route::view('/produk', 'products.index')->name('products.index');
 
-// Load feature-specific route files automatically.
+Route::middleware(['auth', 'verified', 'admin'])
+    ->prefix('admin')
+    ->group(function (): void {
+        Route::resource('meeting-points', MeetingPointController::class)->except(['show']);
+    });
+
 foreach (glob(__DIR__ . '/features/*.php') ?: [] as $featureRoute) {
     require $featureRoute;
+}
+
+if (file_exists(__DIR__ . '/favorites.php')) {
+    require __DIR__ . '/favorites.php';
 }

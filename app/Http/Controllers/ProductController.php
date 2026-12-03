@@ -9,14 +9,16 @@ use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
         $products = Product::query()
-            ->with(['category', 'seller'])
+            ->with(['category', 'seller', 'images'])
             ->where('status', 'aktif')
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $search = $request->string('search')->toString();
@@ -37,40 +39,53 @@ class ProductController extends Controller
 
     public function store(StoreProductRequest $request): JsonResponse
     {
-        $data = $request->validated();
-        $data['user_id'] = $request->user()->id;
+        $data = $request->safe()->except(['image', 'images']);
+        $data['seller_id'] = $request->user()->id;
         $data['slug'] = $this->uniqueSlug($data['title']);
         $data['condition'] ??= 'bekas';
         $data['status'] = 'aktif';
 
-        $product = Product::create($data)->load(['category', 'seller']);
+        $product = DB::transaction(function () use ($request, $data): Product {
+            $product = Product::create($data);
+            $this->handleImageUploads($request, $product);
 
-        return (new ProductResource($product))
+            return $product;
+        });
+
+        return (new ProductResource($product->load(['category', 'seller', 'images'])))
             ->response()
             ->setStatusCode(201);
     }
 
     public function show(Product $product): ProductResource
     {
-        return new ProductResource($product->load(['category', 'seller']));
+        return new ProductResource($product->load(['category', 'seller', 'images']));
     }
 
     public function update(UpdateProductRequest $request, Product $product): ProductResource
     {
-        $data = $request->validated();
+        $data = $request->safe()->except(['image', 'images']);
 
         if (isset($data['title']) && $data['title'] !== $product->title) {
             $data['slug'] = $this->uniqueSlug($data['title'], $product->id);
         }
 
-        $product->update($data);
+        DB::transaction(function () use ($request, $product, $data): void {
+            $product->update($data);
+            $this->handleImageUploads($request, $product);
+        });
 
-        return new ProductResource($product->refresh()->load(['category', 'seller']));
+        return new ProductResource($product->refresh()->load(['category', 'seller', 'images']));
     }
 
-    public function destroy(Request $request, Product $product): JsonResponse
+    public function destroy(Product $product): JsonResponse
     {
         $this->authorize('delete', $product);
+
+        foreach ($product->images as $image) {
+            Storage::disk('public')->delete($image->path);
+        }
+
         $product->delete();
 
         return response()->json(null, 204);
@@ -79,8 +94,8 @@ class ProductController extends Controller
     public function mine(Request $request): AnonymousResourceCollection
     {
         $products = Product::query()
-            ->with(['category', 'seller'])
-            ->where('user_id', $request->user()->id)
+            ->with(['category', 'seller', 'images'])
+            ->where('seller_id', $request->user()->id)
             ->latest()
             ->paginate($this->perPage($request));
 
@@ -102,6 +117,25 @@ class ProductController extends Controller
         }
 
         return $slug;
+    }
+
+    private function handleImageUploads(Request $request, Product $product): void
+    {
+        $files = $request->file('images', []);
+        $files = is_array($files) ? $files : [$files];
+
+        if ($request->hasFile('image')) {
+            $files[] = $request->file('image');
+        }
+
+        $hasPrimary = $product->images()->where('is_primary', true)->exists();
+
+        foreach (array_filter($files) as $index => $file) {
+            $product->images()->create([
+                'path' => $file->store('products', 'public'),
+                'is_primary' => ! $hasPrimary && $index === 0,
+            ]);
+        }
     }
 
     private function perPage(Request $request): int

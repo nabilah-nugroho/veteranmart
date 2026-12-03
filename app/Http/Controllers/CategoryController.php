@@ -24,9 +24,9 @@ class CategoryController extends Controller
         ]);
         $data['slug'] ??= Str::slug($data['name']);
 
-        $category = Category::create($data);
-
-        return (new CategoryResource($category))->response()->setStatusCode(201);
+        return (new CategoryResource(Category::create($data)))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function update(Request $request, Category $category): CategoryResource
@@ -36,7 +36,6 @@ class CategoryController extends Controller
             'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug,'.$category->id],
         ]);
         $data['slug'] ??= Str::slug($data['name']);
-
         $category->update($data);
 
         return new CategoryResource($category);

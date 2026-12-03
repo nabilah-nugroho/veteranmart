@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:api')->group(function (): void {
@@ -20,8 +23,23 @@ Route::middleware(['web', 'throttle:api', 'auth', 'verified'])->group(function (
 
     Route::get('/my-products', [ProductController::class, 'mine'])->name('products.mine');
     Route::apiResource('products', ProductController::class)->only(['store', 'update', 'destroy']);
+
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::post('/orders/checkout', [OrderController::class, 'store']);
+    Route::get('/orders/{order}', [OrderController::class, 'show']);
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
+
+    Route::get('/reviews', [ReviewController::class, 'index']);
+    Route::post('/reviews', [ReviewController::class, 'store']);
+
+    Route::post('/reports', [ReportController::class, 'store']);
+    Route::get('/reports', [ReportController::class, 'index']);
+    Route::get('/reports/{report}', [ReportController::class, 'show']);
+    Route::patch('/reports/{report}/status', [ReportController::class, 'updateStatus']);
 });
 
-Route::middleware(['web', 'throttle:api', 'auth', 'verified', 'admin'])->prefix('admin')->group(function (): void {
-    Route::apiResource('categories', CategoryController::class)->only(['store', 'update', 'destroy']);
-});
+Route::middleware(['web', 'throttle:api', 'auth', 'verified', 'admin'])
+    ->prefix('admin')
+    ->group(function (): void {
+        Route::apiResource('categories', CategoryController::class)->only(['store', 'update', 'destroy']);
+    });

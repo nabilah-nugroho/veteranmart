@@ -91,7 +91,7 @@ class CartApiTest extends TestCase
         $seller = User::factory()->create();
 
         return Product::create([
-            'user_id' => $seller->id,
+            'seller_id' => $seller->id,
             'category_id' => $category->id,
             'title' => 'Buku Laravel',
             'slug' => fake()->unique()->slug(),

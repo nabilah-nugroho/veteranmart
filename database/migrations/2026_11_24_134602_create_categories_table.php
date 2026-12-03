@@ -12,7 +12,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::create('categories', function (Blueprint $table): void {
+        Schema::create('categories', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
             $table->string('slug')->unique();

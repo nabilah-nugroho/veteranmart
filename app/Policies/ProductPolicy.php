@@ -9,11 +9,11 @@ class ProductPolicy
 {
     public function update(User $user, Product $product): bool
     {
-        return $user->role === 'admin' || $product->user_id === $user->id;
+        return $user->role === 'admin' || $product->seller_id === $user->id;
     }
 
     public function delete(User $user, Product $product): bool
     {
-        return $user->role === 'admin' || $product->user_id === $user->id;
+        return $user->role === 'admin' || $product->seller_id === $user->id;
     }
 }

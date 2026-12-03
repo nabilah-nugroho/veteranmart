@@ -47,7 +47,7 @@ class ProductApiTest extends TestCase
         $user = User::factory()->create();
         $category = Category::create(['name' => 'Buku']);
         $product = Product::create([
-            'user_id' => $user->id,
+            'seller_id' => $user->id,
             'category_id' => $category->id,
             'title' => 'Buku Laravel',
             'slug' => 'buku-laravel',
@@ -69,7 +69,7 @@ class ProductApiTest extends TestCase
         $otherUser = User::factory()->create();
         $category = Category::create(['name' => 'Fashion']);
         $product = Product::create([
-            'user_id' => $seller->id,
+            'seller_id' => $seller->id,
             'category_id' => $category->id,
             'title' => 'Jaket',
             'slug' => 'jaket',

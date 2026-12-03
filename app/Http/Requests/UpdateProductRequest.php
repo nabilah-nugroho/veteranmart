@@ -24,6 +24,9 @@ class UpdateProductRequest extends FormRequest
             'price' => ['sometimes', 'integer', 'min:1'],
             'stock' => ['sometimes', 'integer', 'min:0'],
             'condition' => ['sometimes', 'string', 'in:baru,bekas'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'images' => ['nullable', 'array'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 }
