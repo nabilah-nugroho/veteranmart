@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
@@ -9,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
@@ -35,91 +38,105 @@ class OrderController extends Controller
             'meeting_point_id' => ['nullable', 'exists:meeting_points,id'],
             'note' => ['nullable', 'string', 'max:1000'],
             'meet_at' => ['nullable', 'date'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'exists:products,id'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
         ]);
 
         $buyer = $request->user();
-        $errorMessage = null;
-        $errorStatus = 422;
+        $orders = DB::transaction(function () use ($validated, $buyer): array {
+            $cart = Cart::query()->where('user_id', $buyer->id)->first();
 
-        $order = DB::transaction(function () use ($validated, $buyer, &$errorMessage, &$errorStatus) {
-            $totalPrice = 0;
-            $itemsData = [];
-            $sellerId = null;
+            if (! $cart) {
+                throw ValidationException::withMessages([
+                    'cart' => 'Keranjang masih kosong.',
+                ]);
+            }
 
-            foreach ($validated['items'] as $item) {
-                $product = Product::lockForUpdate()->findOrFail($item['product_id']);
-                $productSellerId = (int) ($product->seller_id ?? $product->user_id);
+            $cartItems = CartItem::query()
+                ->where('cart_id', $cart->id)
+                ->orderBy('product_id')
+                ->lockForUpdate()
+                ->get();
 
-                if ($productSellerId === (int) $buyer->id) {
-                    $errorMessage = 'Buyer tidak dapat membeli produk sendiri.';
-                    $errorStatus = 422;
-                    return null;
+            if ($cartItems->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'cart' => 'Keranjang masih kosong.',
+                ]);
+            }
+
+            $products = Product::query()
+                ->whereIn('id', $cartItems->pluck('product_id'))
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+            $itemsBySeller = [];
+
+            foreach ($cartItems as $cartItem) {
+                $product = $products->get($cartItem->product_id);
+
+                if (! $product || $product->status !== 'aktif') {
+                    throw ValidationException::withMessages([
+                        'cart' => 'Ada produk di keranjang yang sudah tidak aktif.',
+                    ]);
                 }
 
-                if ($sellerId !== null && $sellerId !== $productSellerId) {
-                    $errorMessage = 'Semua item dalam satu order harus berasal dari seller yang sama.';
-                    $errorStatus = 422;
-                    return null;
-                }
-                $sellerId = $productSellerId;
-
-                $qty = (int) $item['quantity'];
-                if ((int) $product->stock < $qty) {
-                    $title = $product->title ?? $product->name ?? 'produk';
-                    $errorMessage = "Stok {$title} tidak mencukupi.";
-                    $errorStatus = 422;
-                    return null;
+                if ((int) $product->seller_id === (int) $buyer->id) {
+                    throw ValidationException::withMessages([
+                        'cart' => 'Buyer tidak dapat membeli produk sendiri.',
+                    ]);
                 }
 
-                $unitPrice = (float) $product->price;
-                $totalPrice += $unitPrice * $qty;
+                if ((int) $product->stock < (int) $cartItem->quantity) {
+                    throw ValidationException::withMessages([
+                        'cart' => "Stok {$product->title} tidak mencukupi.",
+                    ]);
+                }
 
-                $itemsData[] = [
+                $itemsBySeller[$product->seller_id][] = [
+                    'cart_item' => $cartItem,
                     'product' => $product,
-                    'product_title' => $product->title ?? $product->name ?? 'Produk',
-                    'price' => $unitPrice,
-                    'quantity' => $qty,
+                    'quantity' => (int) $cartItem->quantity,
                 ];
             }
 
-            $createdOrder = Order::create([
-                'code' => $this->generateUniqueCode(),
-                'buyer_id' => $buyer->id,
-                'seller_id' => $sellerId,
-                'meeting_point_id' => $validated['meeting_point_id'] ?? null,
-                'status' => 'pending',
-                'total_price' => $totalPrice,
-                'note' => $validated['note'] ?? null,
-                'meet_at' => $validated['meet_at'] ?? null,
-            ]);
+            $orders = [];
 
-            foreach ($itemsData as $data) {
-                $createdOrder->items()->create([
-                    'product_id' => $data['product']->id,
-                    'product_title' => $data['product_title'],
-                    'price' => $data['price'],
-                    'quantity' => $data['quantity'],
+            foreach ($itemsBySeller as $sellerId => $items) {
+                $totalPrice = collect($items)->sum(
+                    fn (array $item): int => (int) $item['product']->price * $item['quantity'],
+                );
+                $order = Order::create([
+                    'code' => $this->generateUniqueCode(),
+                    'buyer_id' => $buyer->id,
+                    'seller_id' => $sellerId,
+                    'meeting_point_id' => $validated['meeting_point_id'] ?? null,
+                    'status' => 'pending',
+                    'total_price' => $totalPrice,
+                    'note' => $validated['note'] ?? null,
+                    'meet_at' => $validated['meet_at'] ?? null,
                 ]);
 
-                $newStock = max(0, (int) $data['product']->stock - $data['quantity']);
-                $data['product']->update(['stock' => $newStock]);
+                foreach ($items as $item) {
+                    $product = $item['product'];
+                    $order->items()->create([
+                        'product_id' => $product->id,
+                        'product_title' => $product->title,
+                        'price' => $product->price,
+                        'quantity' => $item['quantity'],
+                    ]);
+                    $product->decrement('stock', $item['quantity']);
+                }
+
+                $orders[] = $order->load(['buyer', 'seller', 'meetingPoint', 'items']);
             }
 
-            return $createdOrder->load(['buyer', 'seller', 'meetingPoint', 'items']);
-        });
+            $cart->items()->delete();
 
-        if ($errorMessage !== null) {
-            return response()->json([
-                'message' => $errorMessage,
-            ], $errorStatus);
-        }
+            return $orders;
+        });
 
         return response()->json([
             'message' => 'Checkout berhasil.',
-            'data' => $order,
+            'data' => $orders,
         ], 201);
     }
 

@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\User;
+use App\Models\Cart;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -124,22 +125,26 @@ class OrderReviewReportTest extends TestCase
         return Product::create($filtered);
     }
 
+    private function addToCart(User $buyer, Product $product, int $quantity): void
+    {
+        $cart = Cart::firstOrCreate(['user_id' => $buyer->id]);
+        $cart->items()->updateOrCreate(
+            ['product_id' => $product->id],
+            ['quantity' => $quantity],
+        );
+    }
+
     public function test_buyer_can_checkout_and_stock_is_reduced_accurately(): void
     {
         $seller = $this->createStudent('seller@upnvj.ac.id');
         $buyer = $this->createStudent('buyer@upnvj.ac.id');
         $product = $this->createProductForSeller($seller, ['price' => 15000, 'stock' => 5]);
         $meetingPointId = $this->resolveMeetingPointId();
+        $this->addToCart($buyer, $product, 2);
 
         $response = $this->actingAs($buyer)->postJson('/api/orders/checkout', [
             'meeting_point_id' => $meetingPointId,
             'note' => 'Ketemuan jam istirahat',
-            'items' => [
-                [
-                    'product_id' => $product->id,
-                    'quantity' => 2,
-                ],
-            ],
         ]);
 
         $response->assertStatus(201);
@@ -155,6 +160,7 @@ class OrderReviewReportTest extends TestCase
             'quantity' => 2,
         ]);
         $this->assertEquals(3, $product->fresh()->stock);
+        $this->assertDatabaseCount('cart_items', 0);
     }
 
     public function test_buyer_cannot_buy_own_product_and_stock_cannot_go_negative(): void
@@ -164,20 +170,32 @@ class OrderReviewReportTest extends TestCase
 
         $ownProduct = $this->createProductForSeller($seller, ['stock' => 5]);
         $limitedProduct = $this->createProductForSeller($seller, ['stock' => 2]);
+        $this->addToCart($seller, $ownProduct, 1);
 
-        $this->actingAs($seller)->postJson('/api/orders/checkout', [
-            'items' => [
-                ['product_id' => $ownProduct->id, 'quantity' => 1],
-            ],
-        ])->assertStatus(422);
+        $this->actingAs($seller)->postJson('/api/orders/checkout', [])->assertStatus(422);
 
-        $this->actingAs($buyer)->postJson('/api/orders/checkout', [
-            'items' => [
-                ['product_id' => $limitedProduct->id, 'quantity' => 5],
-            ],
-        ])->assertStatus(422);
+        $this->addToCart($buyer, $limitedProduct, 5);
+        $this->actingAs($buyer)->postJson('/api/orders/checkout', [])->assertStatus(422);
 
         $this->assertEquals(2, $limitedProduct->fresh()->stock);
+    }
+
+    public function test_checkout_splits_cart_items_by_seller(): void
+    {
+        $sellerOne = $this->createStudent('seller-one@upnvj.ac.id');
+        $sellerTwo = $this->createStudent('seller-two@upnvj.ac.id');
+        $buyer = $this->createStudent('multi-seller-buyer@upnvj.ac.id');
+        $productOne = $this->createProductForSeller($sellerOne, ['title' => 'Produk Seller Satu']);
+        $productTwo = $this->createProductForSeller($sellerTwo, ['title' => 'Produk Seller Dua']);
+
+        $this->addToCart($buyer, $productOne, 1);
+        $this->addToCart($buyer, $productTwo, 2);
+
+        $response = $this->actingAs($buyer)->postJson('/api/orders/checkout', []);
+
+        $response->assertCreated()->assertJsonCount(2, 'data');
+        $this->assertDatabaseCount('orders', 2);
+        $this->assertDatabaseCount('cart_items', 0);
     }
 
     public function test_order_access_is_restricted_to_buyer_and_seller(): void
@@ -186,10 +204,9 @@ class OrderReviewReportTest extends TestCase
         $buyer = $this->createStudent('b1@upnvj.ac.id');
         $outsider = $this->createStudent('out@upnvj.ac.id');
         $product = $this->createProductForSeller($seller, ['stock' => 4]);
+        $this->addToCart($buyer, $product, 1);
 
-        $orderId = $this->actingAs($buyer)->postJson('/api/orders/checkout', [
-            'items' => [['product_id' => $product->id, 'quantity' => 1]],
-        ])->assertStatus(201)->json('data.id');
+        $orderId = $this->actingAs($buyer)->postJson('/api/orders/checkout', [])->assertStatus(201)->json('data.0.id');
 
         $this->actingAs($buyer)->getJson("/api/orders/{$orderId}")->assertStatus(200);
         $this->actingAs($seller)->getJson("/api/orders/{$orderId}")->assertStatus(200);
@@ -201,10 +218,9 @@ class OrderReviewReportTest extends TestCase
         $seller = $this->createStudent('rev_seller@upnvj.ac.id');
         $buyer = $this->createStudent('rev_buyer@upnvj.ac.id');
         $product = $this->createProductForSeller($seller, ['stock' => 4]);
+        $this->addToCart($buyer, $product, 1);
 
-        $orderId = $this->actingAs($buyer)->postJson('/api/orders/checkout', [
-            'items' => [['product_id' => $product->id, 'quantity' => 1]],
-        ])->assertStatus(201)->json('data.id');
+        $orderId = $this->actingAs($buyer)->postJson('/api/orders/checkout', [])->assertStatus(201)->json('data.0.id');
 
         $this->actingAs($buyer)->postJson('/api/reviews', [
             'order_id' => $orderId,

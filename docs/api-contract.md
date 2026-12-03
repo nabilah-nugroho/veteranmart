@@ -257,10 +257,11 @@ Kombinasi user dan produk tidak boleh dibuat dua kali.
 
 ### POST /orders
 
+Checkout membaca seluruh item dari cart user. Request tidak menerima harga,
+total, atau daftar produk dari frontend.
+
 ~~~json
 {
-  "product_id": 1,
-  "quantity": 2,
   "meeting_point_id": 1,
   "note": "Bertemu setelah jam kuliah",
   "meet_at": "2026-12-03 15:00:00"
@@ -269,7 +270,9 @@ Kombinasi user dan produk tidak boleh dibuat dua kali.
 
 Ketentuan:
 
-- Harga dan total dihitung server-side.
+- Harga dan total dihitung server-side dari cart dan tabel products.
+- Cart dikunci selama checkout dan dikosongkan setelah seluruh order berhasil.
+- Jika cart berisi produk dari beberapa seller, sistem membuat satu order untuk setiap seller.
 - Stok dicek di dalam database transaction.
 - Stok dikurangi setelah checkout berhasil.
 - Stok tidak boleh negatif.
