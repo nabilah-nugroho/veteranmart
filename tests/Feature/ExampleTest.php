@@ -26,14 +26,14 @@ class ExampleTest extends TestCase
         $this->seed();
         $this->seed();
 
-        $user = User::where('email', 'mahasiswa@upnvj.ac.id')->firstOrFail();
+        $user = User::where('email', '2510514020@mahasiswa.upnvj.ac.id')->firstOrFail();
 
         $this->withoutMiddleware(ValidateCsrfToken::class)->post('/login', [
-            'email' => 'mahasiswa@upnvj.ac.id',
+            'email' => '2510514020@mahasiswa.upnvj.ac.id',
             'password' => 'password',
         ])->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($user);
-        $this->assertDatabaseCount('users', 2);
+        $this->assertDatabaseCount('users', 5);
     }
 }

@@ -91,4 +91,44 @@ class RegistrationTest extends TestCase
         $this->assertNotNull($user->fresh()->email_verified_at);
         $this->assertSame('active', $user->fresh()->status);
     }
+
+    public function test_login_is_rate_limited(): void
+    {
+        for ($attempt = 0; $attempt < 6; $attempt++) {
+            $this->post('/login', [
+                'email' => 'unknown@upnvj.ac.id',
+                'password' => 'wrong-password',
+            ]);
+        }
+
+        $this->post('/login', [
+            'email' => 'unknown@upnvj.ac.id',
+            'password' => 'wrong-password',
+        ])->assertStatus(429);
+    }
+
+    public function test_registration_is_rate_limited(): void
+    {
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post('/register', [
+                'name' => 'User Demo',
+                'email' => "2510514{$attempt}00@mahasiswa.upnvj.ac.id",
+                'nim' => "2510514{$attempt}00",
+                'faculty' => 'Fakultas Demo',
+                'study_program' => 'Informatika',
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+            ]);
+        }
+
+        $this->post('/register', [
+            'name' => 'User Terlambat',
+            'email' => '2510514999@mahasiswa.upnvj.ac.id',
+            'nim' => '2510514999',
+            'faculty' => 'Fakultas Demo',
+            'study_program' => 'Informatika',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertStatus(429);
+    }
 }

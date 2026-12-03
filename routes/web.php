@@ -9,9 +9,13 @@ use Illuminate\Http\Request;
 
 Route::get('/', fn () => view('landing'))->name('landing');
 Route::get('/login', [AuthController::class, 'create'])->name('login');
-Route::post('/login', [AuthController::class, 'store'])->name('login.store');
+Route::post('/login', [AuthController::class, 'store'])
+    ->middleware('throttle:login')
+    ->name('login.store');
 Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
-Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
+Route::post('/register', [RegisteredUserController::class, 'store'])
+    ->middleware('throttle:registration')
+    ->name('register.store');
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
 Route::get('/email/verify', function () {
@@ -39,3 +43,8 @@ Route::post('/email/verification-notification', function (Request $request) {
 })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
 Route::view('/dashboard', 'dashboard')->middleware(['auth', 'verified'])->name('dashboard');
+
+// Load feature-specific route files automatically.
+foreach (glob(__DIR__ . '/features/*.php') ?: [] as $featureRoute) {
+    require $featureRoute;
+}
