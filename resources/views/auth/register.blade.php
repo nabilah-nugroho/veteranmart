@@ -20,6 +20,7 @@
 
                 <x-input name="name" label="Nama lengkap" placeholder="Nama lengkap" required />
                 <x-input name="email" label="Email UPNVJ" type="email" placeholder="2510514020@mahasiswa.upnvj.ac.id" required />
+                <x-input name="phone" label="Nomor telepon" type="tel" placeholder="081234567890" autocomplete="tel" required />
                 <x-input name="nim" label="NIM mahasiswa" placeholder="2510514020" />
                 <x-input name="faculty" label="Fakultas" placeholder="Fakultas" required />
                 <x-input name="study_program" label="Program studi" placeholder="Program studi" required />

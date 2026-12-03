@@ -20,6 +20,7 @@ class RegistrationTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'Mahasiswa Baru',
             'email' => '2510514999@mahasiswa.upnvj.ac.id',
+            'phone' => '081234567899',
             'nim' => '2510514999',
             'faculty' => 'Fakultas Demo',
             'study_program' => 'Informatika',
@@ -42,6 +43,7 @@ class RegistrationTest extends TestCase
         $this->post('/register', [
             'name' => 'Dosen Demo',
             'email' => 'dosen.testing@upnvj.ac.id',
+            'phone' => '081234567898',
             'faculty' => 'Fakultas Demo',
             'study_program' => 'Program Studi Demo',
             'password' => 'password123',
@@ -60,6 +62,7 @@ class RegistrationTest extends TestCase
         $response = $this->from('/register')->post('/register', [
             'name' => 'User Tidak Valid',
             'email' => 'user@gmail.com',
+            'phone' => '081234567897',
             'nim' => '2510514998',
             'faculty' => 'Fakultas Demo',
             'study_program' => 'Informatika',
@@ -113,6 +116,7 @@ class RegistrationTest extends TestCase
             $this->post('/register', [
                 'name' => 'User Demo',
                 'email' => "2510514{$attempt}00@mahasiswa.upnvj.ac.id",
+                'phone' => "08123456{$attempt}00",
                 'nim' => "2510514{$attempt}00",
                 'faculty' => 'Fakultas Demo',
                 'study_program' => 'Informatika',
@@ -124,6 +128,7 @@ class RegistrationTest extends TestCase
         $this->post('/register', [
             'name' => 'User Terlambat',
             'email' => '2510514999@mahasiswa.upnvj.ac.id',
+            'phone' => '081234567896',
             'nim' => '2510514999',
             'faculty' => 'Fakultas Demo',
             'study_program' => 'Informatika',

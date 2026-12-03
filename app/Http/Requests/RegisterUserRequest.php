@@ -16,6 +16,7 @@ class RegisterUserRequest extends FormRequest
     {
         $this->merge([
             'email' => strtolower(trim((string) $this->input('email'))),
+            'phone' => preg_replace('/[\s-]+/', '', trim((string) $this->input('phone'))),
             'nim' => trim((string) $this->input('nim')) ?: null,
         ]);
     }
@@ -37,6 +38,7 @@ class RegisterUserRequest extends FormRequest
                     }
                 },
             ],
+            'phone' => ['required', 'string', 'max:20', 'regex:/^(?:\+62|62|0)8[0-9]{8,12}$/'],
             'nim' => ['nullable', 'digits:10', 'unique:users,nim'],
             'faculty' => ['required', 'string', 'max:255'],
             'study_program' => ['required', 'string', 'max:255'],
