@@ -1,6 +1,6 @@
 # VeteranMart
 
-Marketplace untuk mahasiswa UPNVJ. Email login wajib berdomain `@upnvj.ac.id`. Mahasiswa dapat membeli sekaligus menjual produk.
+Marketplace untuk mahasiswa UPNVJ. Signup menerima email mahasiswa dengan format `NIM@mahasiswa.upnvj.ac.id` dan email dosen/staf `@upnvj.ac.id`. Mahasiswa dapat membeli sekaligus menjual produk.
 
 ## Menjalankan proyek
 
@@ -45,7 +45,10 @@ Buka http://127.0.0.1:8000/login.
 | Role | Email | Password |
 |---|---|---|
 | Admin | `admin@upnvj.ac.id` | `password` |
-| Mahasiswa | `mahasiswa@upnvj.ac.id` | `password` |
+| Buyer | `2510514020@mahasiswa.upnvj.ac.id` | `password` |
+| Seller | `2510514021@mahasiswa.upnvj.ac.id` | `password` |
+| Mahasiswa 2 | `2510514022@mahasiswa.upnvj.ac.id` | `password` |
+| Dosen | `dosen@upnvj.ac.id` | `password` |
 
 ## Deploy
 
@@ -64,6 +67,11 @@ Seeder aman dijalankan ulang dan akan mengatur ulang password akun demo menjadi 
 - `database/seeders/DatabaseSeeder.php` — akun dummy.
 - `database/migrations/*add_role_to_users_table.php` — role admin/mahasiswa.
 - `routes/web.php` — route aplikasi.
+
+## Dokumentasi kontrak
+
+- [API Contract](docs/api-contract.md) — endpoint, request, response, status code, dan hak akses.
+- [Database Contract](docs/database-contract.md) — tabel, relasi, constraint, dan aturan integritas data.
 
 ## Reset database
 

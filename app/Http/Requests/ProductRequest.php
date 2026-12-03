@@ -61,7 +61,7 @@ class ProductRequest extends FormRequest
     }
 
     /**
-     * Menangani kegagalan validasi agar merespons dalam format JSON 
+     * Menangani kegagalan validasi agar merespons dalam format JSON
      * sesuai Acceptance Criteria.
      */
     protected function failedValidation(Validator $validator)

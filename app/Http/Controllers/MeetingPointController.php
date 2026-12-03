@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class MeetingPointController extends Controller
 {
-    // menampilkan daftar semua titik temu 
+    // menampilkan daftar semua titik temu
     public function index()
     {
         return view('admin.meeting-points.create');

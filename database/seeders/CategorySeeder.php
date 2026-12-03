@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class CategorySeeder extends Seeder
 {
@@ -21,9 +22,10 @@ class CategorySeeder extends Seeder
         ];
 
         foreach ($categories as $category) {
-            Category::firstOrCreate([
-                'name' => $category,
-            ]);
+            Category::firstOrCreate(
+                ['name' => $category],
+                ['slug' => Str::slug($category)],
+            );
         }
     }
 }

@@ -6,11 +6,19 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Tests\TestCase;
 
 class ProductApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+    }
 
     public function test_authenticated_user_can_create_and_list_products(): void
     {
@@ -93,6 +101,6 @@ class ProductApiTest extends TestCase
                 'category_id' => 999,
             ])
             ->assertStatus(422)
-            ->assertJsonPath('success', false);
+            ->assertJsonValidationErrors(['title', 'price', 'stock', 'category_id']);
     }
 }

@@ -64,4 +64,9 @@ class Order extends Model
     {
         return $this->hasOne(Review::class);
     }
+
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class);
+    }
 }
