@@ -1,374 +1,237 @@
 # VeteranMart API Contract
 
-Dokumen ini menjadi acuan bersama frontend dan backend VeteranMart. Perubahan endpoint, nama field, atau format response harus diperbarui di dokumen ini melalui pull request.
+Dokumen ini menjadi acuan bersama frontend dan backend. Perubahan endpoint,
+field, response, atau hak akses harus diperbarui dalam Pull Request yang sama.
 
-## 1. Konvensi API
+## 1. Konvensi
 
-Base URL lokal:
+Base URL API lokal: `http://127.0.0.1:8000/api`
 
-~~~text
-http://127.0.0.1:8000/api
-~~~
+API menggunakan session authentication Laravel.
 
-Request frontend menggunakan session authentication Laravel, header Accept: application/json, dan CSRF token untuk request yang mengubah data.
+- Request mutasi data wajib mengirim cookie session dan CSRF token.
+- Gunakan header `Accept: application/json`.
+- Endpoint private membutuhkan login dan email terverifikasi.
+- Harga, total, role, status, dan stok ditentukan backend.
 
-### Response berhasil
+### Response
 
-~~~json
-{
-  "data": {},
-  "message": "Success"
-}
-~~~
+Sukses menggunakan format Laravel Resource:
 
-### Response list
+```json
+{ "data": {} }
+```
 
-~~~json
-{
-  "data": [],
-  "message": "Success",
-  "meta": {
-    "current_page": 1,
-    "last_page": 1,
-    "per_page": 12,
-    "total": 0
-  }
-}
-~~~
+Response list ter-paginate memiliki tambahan `links` dan `meta` Laravel.
 
-### Response error validasi
+Error validasi:
 
-~~~json
+```json
 {
   "message": "The given data was invalid.",
-  "errors": {
-    "email": [
-      "The email field is required."
-    ]
-  }
+  "errors": { "quantity": ["Jumlah melebihi stok tersedia."] }
 }
-~~~
+```
 
-### HTTP status
-
-| Status | Arti |
+| Status | Keterangan |
 |---|---|
-| 200 | Request berhasil |
+| 200 | Berhasil |
 | 201 | Data berhasil dibuat |
-| 204 | Data berhasil dihapus tanpa response body |
-| 401 | User belum login |
-| 403 | User tidak memiliki hak akses |
-| 404 | Data tidak ditemukan |
+| 204 | Berhasil tanpa response body |
+| 401 | Belum login |
+| 403 | Tidak memiliki hak akses |
+| 404 | Data tidak ditemukan atau bukan milik user |
 | 409 | Konflik data |
-| 422 | Validasi gagal |
-| 500 | Kesalahan server |
+| 419 | CSRF token tidak valid |
+| 422 | Validasi gagal atau stok tidak cukup |
+| 429 | Terlalu banyak request |
 
-## 2. Authentication
+## 2. Authentication dan Registration
 
-Route ini menggunakan web session Laravel.
-
-| Method | Endpoint | Auth | Keterangan |
-|---|---|---|---|
-| GET | /login | Guest | Halaman login |
-| POST | /login | Guest | Login user |
-| POST | /logout | User | Logout user |
-
-### POST /login
-
-~~~json
-{
-  "email": "2510514020@mahasiswa.upnvj.ac.id",
-  "password": "password",
-  "remember": true
-}
-~~~
-
-Ketentuan:
-
-- Email wajib berdomain @upnvj.ac.id.
-- Password wajib diisi.
-- Login gagal mengembalikan error validasi.
-
-## 3. Account dan Dashboard
+Authentication menggunakan route web, bukan `/api`.
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
-| GET | /me | User | Profil user yang sedang login |
-| PATCH | /me | User | Mengubah profil sendiri |
-| GET | /dashboard/summary | User | Ringkasan dashboard |
+| GET | `/login` | Guest | Form login |
+| POST | `/login` | Guest | Login session |
+| POST | `/logout` | User | Logout |
+| GET | `/register` | Guest | Form registrasi |
+| POST | `/register` | Guest | Membuat akun pending |
+| GET | `/email/verify` | User | Instruksi verifikasi |
+| GET | `/email/verify/{id}/{hash}` | User | Verifikasi email |
+| POST | `/email/verification-notification` | User | Kirim ulang verifikasi |
 
-### PATCH /me
+Contoh POST `/register`:
 
-~~~json
+```json
 {
   "name": "Nama Mahasiswa",
-  "phone": "08123456789",
+  "email": "2510514020@mahasiswa.upnvj.ac.id",
+  "phone": "081234567890",
+  "nim": "2510514020",
   "faculty": "Fakultas Ilmu Komputer",
   "study_program": "Informatika",
-  "avatar_path": "avatars/user-1.png"
+  "password": "password123",
+  "password_confirmation": "password123"
 }
-~~~
+```
 
-User tidak boleh mengubah id, email, role, status, atau password melalui endpoint ini.
+Mahasiswa memakai format `10 digit NIM@mahasiswa.upnvj.ac.id`. Dosen/staf
+memakai email `@upnvj.ac.id`. Nomor telepon menerima format `08...`, `62...`,
+atau `+62...`. Role ditentukan backend dan admin tidak dapat dibuat melalui
+registrasi.
 
-## 3A. Registration dan Email Verification
-
-| Method | Endpoint | Auth | Keterangan |
-|---|---|---|---|
-| GET | `/register` | Guest | Form signup |
-| POST | `/register` | Guest | Membuat akun pending |
-| GET | `/email/verify` | User | Halaman instruksi verifikasi |
-| GET | `/email/verify/{id}/{hash}` | User | Memverifikasi email |
-| POST | `/email/verification-notification` | User | Mengirim ulang email verifikasi |
-
-Format email signup:
-
-- Mahasiswa: 10 digit NIM diikuti `@mahasiswa.upnvj.ac.id`.
-- Dosen/staf: username diikuti `@upnvj.ac.id`.
-- Admin tidak dapat dibuat melalui signup dan hanya dibuat melalui seeder atau proses admin.
-
-Role dibuat server-side berdasarkan domain:
-
-- `@mahasiswa.upnvj.ac.id` menjadi `mahasiswa`.
-- `@upnvj.ac.id` menjadi `dosen`.
-
-Akun baru memiliki status `pending` sampai email berhasil diverifikasi. Setelah verifikasi, status berubah menjadi `active`.
-
-## 4. Categories
+## 3. Categories
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
-| GET | /categories | Public | Daftar kategori |
-| POST | /admin/categories | Admin | Membuat kategori |
-| PATCH | /admin/categories/{id} | Admin | Mengubah kategori |
-| DELETE | /admin/categories/{id} | Admin | Menghapus kategori |
+| GET | `/categories` | Public | Daftar kategori |
+| POST | `/admin/categories` | Admin | Membuat kategori |
+| PATCH | `/admin/categories/{id}` | Admin | Mengubah kategori |
+| DELETE | `/admin/categories/{id}` | Admin | Menghapus kategori |
 
-~~~json
-{
-  "name": "Perlengkapan Kuliah",
-  "slug": "perlengkapan-kuliah"
-}
-~~~
+Request create/update: `{ "name": "Perlengkapan Kuliah", "slug": "perlengkapan-kuliah" }`.
+Slug boleh dikosongkan karena dibuat backend. Name dan slug harus unik.
 
-name dan slug harus unik.
-
-## 5. Products
+## 4. Products
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
-| GET | /products | Public | Katalog dengan filter dan pagination |
-| GET | /products/{id} | Public | Detail produk |
-| GET | /my-products | User | Produk milik user |
-| POST | /products | User | Membuat produk |
-| PATCH | /products/{id} | Owner | Mengubah produk sendiri |
-| DELETE | /products/{id} | Owner | Menghapus produk sendiri |
-| GET | /admin/products | Admin | Daftar semua produk |
-| DELETE | /admin/products/{id} | Admin | Menghapus produk sebagai admin |
+| GET | `/products` | Public | Katalog produk aktif |
+| GET | `/products/{id}` | Public | Detail produk |
+| GET | `/my-products` | User | Produk milik user |
+| POST | `/products` | User | Membuat produk |
+| PUT/PATCH | `/products/{id}` | Owner/Admin | Mengubah produk |
+| DELETE | `/products/{id}` | Owner/Admin | Menghapus produk |
 
-### Query parameter GET /products
+Query `GET /products`: `search`, `category_id`, `condition`, `sort` (`price_asc`
+atau `price_desc`), `page`, dan `per_page` maksimal 50.
 
-~~~text
-search
-category_id
-condition
-min_price
-max_price
-sort
-page
-per_page
-~~~
-
-### POST /products
-
-~~~json
+```json
 {
   "category_id": 1,
   "title": "Buku Pemrograman",
   "description": "Buku bekas dalam kondisi baik",
   "price": 50000,
   "stock": 1,
-  "condition": "bekas",
-  "status": "aktif"
+  "condition": "bekas"
 }
-~~~
+```
 
-Ketentuan:
+Harga minimal 1, stok tidak negatif, dan condition hanya `baru` atau `bekas`.
+Slug, seller_id, dan status ditentukan backend. Produk baru berstatus `aktif`.
 
-- price dan stock tidak boleh negatif.
-- condition hanya baru atau bekas.
-- status minimal aktif atau terjual.
-- slug dibuat server-side dan unik.
-- User hanya boleh mengubah produk miliknya sendiri.
+## 5. Product Images
 
-## 6. Product Images
+Upload dilakukan melalui `POST /products` atau `PUT/PATCH /products/{id}` dengan
+`multipart/form-data`. Field-nya adalah `image` atau `images[]`. Format JPG,
+JPEG, PNG, WEBP, maksimal 2 MB per file. Hanya owner/admin yang dapat mengelola
+gambar melalui update produk.
 
-| Method | Endpoint | Auth | Keterangan |
-|---|---|---|---|
-| GET | /products/{id}/images | Public | Daftar gambar produk |
-| POST | /products/{id}/images | Owner | Upload gambar |
-| DELETE | /product-images/{id} | Owner | Hapus gambar |
-| PATCH | /product-images/{id}/primary | Owner | Menjadikan gambar utama |
-
-Upload menggunakan multipart/form-data dengan field image.
-
-Ketentuan:
-
-- Hanya pemilik produk yang boleh mengelola gambar.
-- Format dan ukuran file divalidasi backend.
-- Satu produk hanya boleh memiliki satu gambar utama.
-- Penghapusan produk menghapus gambar terkait.
-
-## 7. Favorites
+## 6. Favorites
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
-| GET | /favorites | User | Daftar favorit user |
-| POST | /products/{id}/favorite | User | Menambahkan favorit |
-| DELETE | /products/{id}/favorite | User | Menghapus favorit |
+| GET | `/favorites` | User | Daftar favorit |
+| POST | `/favorites` | User | Menambahkan favorit |
+| DELETE | `/favorites/{productId}` | User | Menghapus favorit |
 
-Kombinasi user dan produk tidak boleh dibuat dua kali.
+Request POST: `{ "product_id": 1 }`. Duplikasi mengembalikan status `409`.
+
+## 7. Cart
+
+| Method | Endpoint | Auth | Keterangan |
+|---|---|---|---|
+| GET | `/cart` | User | Melihat cart aktif |
+| POST | `/cart/items` | User | Menambahkan produk |
+| PATCH | `/cart/items/{cartItem}` | User | Mengubah quantity |
+| DELETE | `/cart/items/{cartItem}` | User | Menghapus item |
+| DELETE | `/cart` | User | Mengosongkan cart |
+
+Request tambah item: `{ "product_id": 1, "quantity": 2 }`.
+Produk harus aktif, quantity minimal 1, dan tidak boleh melebihi stok.
+Subtotal dihitung backend berdasarkan harga produk terbaru.
 
 ## 8. Chat
 
-Chat menggunakan percakapan 1-on-1 antara buyer dan seller. Percakapan dapat
-dikaitkan dengan produk atau order. Implementasi awal menggunakan polling dari
-frontend, sehingga belum membutuhkan WebSocket.
+Chat adalah percakapan 1-on-1 buyer dan seller. Implementasi awal memakai
+polling frontend dan belum menggunakan WebSocket.
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
-| GET | /conversations | User | Daftar percakapan user |
-| POST | /conversations | User | Membuat percakapan produk/order |
-| GET | /conversations/{id} | Participant | Detail percakapan |
-| GET | /conversations/{id}/messages | Participant | Daftar pesan |
-| POST | /conversations/{id}/messages | Participant | Mengirim pesan |
-| PATCH | /messages/{id}/read | Participant | Menandai pesan sudah dibaca |
+| GET | `/conversations` | User | Daftar percakapan |
+| POST | `/conversations` | User | Membuat percakapan |
+| GET | `/conversations/{id}` | Participant | Detail percakapan |
+| GET | `/conversations/{id}/messages` | Participant | Daftar pesan |
+| POST | `/conversations/{id}/messages` | Participant | Mengirim pesan |
+| PATCH | `/messages/{id}/read` | Participant | Menandai pesan terbaca |
 
-User yang bukan buyer atau seller tidak dapat membaca percakapan maupun pesan.
+Percakapan harus memiliki `product_id` atau `order_id`:
+`{ "product_id": 1 }`. Pesan menggunakan `{ "body": "Apakah barangnya tersedia?" }`.
+User yang bukan buyer atau seller menerima `404`.
 
-## 9. Meeting Points
-
-| Method | Endpoint | Auth | Keterangan |
-|---|---|---|---|
-| GET | /meeting-points | User | Meeting point aktif untuk checkout |
-| GET | /admin/meeting-points | Admin | Semua meeting point |
-| POST | /admin/meeting-points | Admin | Membuat meeting point |
-| PATCH | /admin/meeting-points/{id} | Admin | Mengubah meeting point |
-| DELETE | /admin/meeting-points/{id} | Admin | Menonaktifkan meeting point |
-
-~~~json
-{
-  "name": "Lobby Gedung FIK",
-  "description": "Area depan lobby utama",
-  "is_active": true
-}
-~~~
-
-## 10. Orders dan Checkout
+## 9. Orders dan Checkout
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
-| POST | /orders | Buyer | Membuat order |
-| GET | /orders | User | Daftar order sesuai user |
-| GET | /orders/{id} | Buyer/Seller | Detail order terkait |
-| PATCH | /orders/{id}/status | Buyer/Seller | Mengubah status sesuai aturan |
+| GET | `/orders` | User | Order sebagai buyer/seller |
+| POST | `/orders/checkout` | Buyer | Checkout dari cart |
+| GET | `/orders/{id}` | Buyer/Seller | Detail order |
+| PATCH | `/orders/{id}/status` | Buyer/Seller | Mengubah status |
 
-### POST /orders
+Checkout tidak menerima harga, total, atau daftar produk dari frontend. Backend
+membaca seluruh item dari cart.
 
-Checkout membaca seluruh item dari cart user. Request tidak menerima harga,
-total, atau daftar produk dari frontend.
-
-~~~json
+```json
 {
   "meeting_point_id": 1,
   "note": "Bertemu setelah jam kuliah",
   "meet_at": "2026-12-03 15:00:00"
 }
-~~~
+```
 
-Ketentuan:
+Harga dan total dihitung dari database. Stok dikunci dalam transaction. Cart
+dikosongkan hanya setelah seluruh order berhasil. Produk dari seller berbeda
+dibuat menjadi order berbeda. Nama produk dan harga disimpan sebagai snapshot.
 
-- Harga dan total dihitung server-side dari cart dan tabel products.
-- Cart dikunci selama checkout dan dikosongkan setelah seluruh order berhasil.
-- Jika cart berisi produk dari beberapa seller, sistem membuat satu order untuk setiap seller.
-- Stok dicek di dalam database transaction.
-- Stok dikurangi setelah checkout berhasil.
-- Stok tidak boleh negatif.
-- Nama produk dan harga disimpan sebagai snapshot.
-- Buyer tidak boleh membeli produk miliknya sendiri.
-- Kode order dibuat server-side dan unik.
+Status order: `pending`, `confirmed`, `processing`, `completed`, `cancelled`,
+atau `rejected`.
 
-Status order:
-
-~~~text
-pending
-confirmed
-processing
-completed
-cancelled
-rejected
-~~~
-
-## 11. Reviews
+## 10. Reviews
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
-| GET | /products/{id}/reviews | Public | Review produk |
-| GET | /orders/{id}/reviews | User terkait | Review order |
-| POST | /orders/{id}/reviews | Buyer | Membuat review |
+| GET | `/reviews` | User | Daftar review dengan filter |
+| POST | `/reviews` | Buyer | Membuat review |
 
-### POST /orders/{id}/reviews
+Request POST: `{ "order_id": 1, "rating": 5, "comment": "Transaksi lancar." }`.
+Review hanya dapat dibuat buyer setelah order `completed`, rating 1–5, dan satu
+buyer hanya dapat review satu order sekali.
 
-~~~json
-{
-  "rating": 5,
-  "comment": "Transaksi berjalan lancar."
-}
-~~~
-
-Ketentuan:
-
-- Rating hanya 1 sampai 5.
-- Review hanya setelah order completed.
-- Satu reviewer hanya boleh review satu kali untuk satu order.
-
-## 12. Reports
+## 11. Reports
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
-| POST | /reports | User | Membuat laporan |
-| GET | /admin/reports | Admin | Daftar laporan |
-| GET | /admin/reports/{id} | Admin | Detail laporan |
-| PATCH | /admin/reports/{id}/status | Admin | Mengubah status laporan |
+| POST | `/reports` | User | Membuat laporan |
+| GET | `/reports` | Admin | Daftar laporan |
+| GET | `/reports/{id}` | Admin | Detail laporan |
+| PATCH | `/reports/{id}/status` | Admin | Mengubah status |
 
-### POST /reports
+Minimal salah satu dari `product_id` atau `reported_user_id` harus diisi.
+Status laporan: `pending`, `reviewing`, `resolved`, atau `rejected`.
 
-~~~json
-{
-  "product_id": 1,
-  "reported_user_id": 4,
-  "reason": "penipuan",
-  "detail": "Deskripsi laporan dari user"
-}
-~~~
+## 12. Meeting Points
 
-Status laporan:
+Pengelolaan meeting point saat ini tersedia sebagai halaman web admin di
+`/admin/meeting-points`. Endpoint API meeting point belum tersedia. Checkout
+menerima `meeting_point_id` yang berasal dari data meeting point valid.
 
-~~~text
-pending
-reviewing
-resolved
-rejected
-~~~
+## 13. Checklist Perubahan API
 
-Hanya admin yang boleh melihat seluruh laporan, mengubah status, dan mengisi handled_by.
-
-## 12. Checklist Perubahan API
-
-- [ ] Endpoint sudah ditambahkan ke dokumen ini.
-- [ ] Request body sudah didokumentasikan.
-- [ ] Response sukses sudah disepakati.
-- [ ] Response error sudah disepakati.
-- [ ] Hak akses sudah ditentukan.
-- [ ] Validasi backend sudah dibuat.
-- [ ] Test endpoint sudah ditambahkan.
-
+- [ ] Endpoint ditambahkan ke dokumen ini.
+- [ ] Request body dan query parameter ditulis.
+- [ ] Response sukses dan error disepakati.
+- [ ] Hak akses ditentukan.
+- [ ] Validasi backend dibuat.
+- [ ] Test endpoint ditambahkan.
+- [ ] Frontend contract diperbarui jika tampilan berubah.
