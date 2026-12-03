@@ -1,0 +1,78 @@
+:root {
+  --vm-green: #127a3e;
+  --vm-green-dark: #0e6332;
+  --vm-green-deep: #08733f;
+  --vm-green-soft: #eef8f2;
+  --vm-green-pale: #effaf3;
+  --vm-border: #cfe2d6;
+  --vm-text: #1f2937;
+  --vm-text-muted: #527064;
+  --vm-danger: #e11d48;
+  --vm-radius-sm: 0.75rem;
+  --vm-radius-md: 1rem;
+  --vm-radius-lg: 1.5rem;
+  --vm-shadow-card: 0 8px 22px rgba(18, 122, 62, 0.12);
+  --vm-font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer components {
+  .vm-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-60;
+  }
+
+  .vm-btn-primary {
+    @apply bg-[#127A3E] text-white hover:bg-[#0E6332] focus:ring-[#127A3E];
+  }
+
+  .vm-btn-secondary {
+    @apply border border-[#B7D8C2] bg-white text-[#08733F] hover:border-[#08733F] hover:bg-[#F5FAF6] focus:ring-[#08733F];
+  }
+
+  .vm-btn-danger {
+    @apply bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-600;
+  }
+
+  .vm-input {
+    @apply w-full rounded-xl border border-[#CFE2D6] bg-[#F8FCF9] px-4 py-3 text-[#123D29] outline-none transition placeholder:text-[#8AA398] focus:border-[#08733F] focus:ring-2 focus:ring-[#08733F]/20;
+  }
+
+  .vm-label {
+    @apply mb-2 block text-sm font-medium text-[#123D29];
+  }
+
+  .vm-form-error {
+    @apply mt-2 text-sm text-rose-500;
+  }
+
+  .vm-alert {
+    @apply rounded-xl border p-4 text-sm;
+  }
+
+  .vm-alert-success {
+    @apply border-[#BDE3CC] bg-[#EFFAF3] text-[#527064];
+  }
+
+  .vm-alert-error {
+    @apply border-rose-200 bg-rose-50 text-rose-700;
+  }
+
+  .vm-card {
+    @apply rounded-3xl border border-[#D4E8DB] bg-white shadow-sm;
+  }
+
+  .vm-stat-card {
+    @apply flex items-center gap-4 rounded-2xl bg-white px-6 py-5 shadow-[0_8px_22px_rgba(18,122,62,0.12)];
+  }
+
+  .vm-stat-icon {
+    @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#A6EC94] to-[#63D170] shadow-[0_3px_10px_rgba(99,209,112,0.35)];
+  }
+
+  .vm-price {
+    @apply font-bold tabular-nums text-[#127A3E];
+  }
+
+  .vm-empty-state {
+    @apply rounded-2xl border border-dashed border-[#B7D8C2] bg-[#F8FCF9] px-6 py-10 text-center text-sm text-[#527064];
+  }
+}

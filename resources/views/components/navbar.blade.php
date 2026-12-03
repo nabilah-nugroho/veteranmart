@@ -8,17 +8,7 @@
 
 <header class="sticky top-0 z-40 bg-white border-b border-[#E5E7EB]">
   <div class="max-w-[1280px] mx-auto px-6 lg:px-10 h-[72px] flex items-center justify-between gap-8">
-    <a
-      href="{{ route('landing') }}#home"
-      class="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#127A3E] rounded-lg"
-    >
-      <img
-        src="{{ asset('assets/Cute_Green_Shopping_Bag_Orbit_Mascot_1_4391743d.png') }}"
-        alt="VeteranMart Logo"
-        class="h-9 w-auto object-contain shrink-0"
-      />
-      <span class="text-xl font-bold tracking-tight text-[#127A3E]">VeteranMart</span>
-    </a>
+    <x-brand-logo href="{{ route('landing') }}#home" class="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#127A3E] rounded-lg" />
 
     <nav aria-label="Main navigation" class="hidden md:flex items-center gap-9">
       @foreach ($navLinks as $item)
@@ -32,12 +22,9 @@
     </nav>
 
     <div class="flex items-center gap-3 shrink-0">
-      <a
-        href="{{ route('login') }}"
-        class="hidden md:inline-flex items-center justify-center px-9 py-2.5 text-sm font-semibold text-white bg-[#127A3E] hover:bg-[#0E6332] rounded-full transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#127A3E] focus-visible:ring-offset-2"
-      >
+      <x-button href="{{ route('login') }}" variant="primary-pill" class="hidden md:inline-flex px-9 py-2.5 whitespace-nowrap shrink-0">
         Sign Up
-      </a>
+      </x-button>
 
       <button
         type="button"
@@ -71,12 +58,9 @@
         </a>
       @endforeach
     </nav>
-    <a
-      href="{{ route('login') }}"
-      class="w-full py-2.5 px-6 text-sm font-semibold text-white bg-[#127A3E] hover:bg-[#0E6332] rounded-full transition-colors cursor-pointer"
-    >
+    <x-button href="{{ route('login') }}" variant="primary-pill" class="w-full py-2.5 px-6">
       Sign Up
-    </a>
+    </x-button>
   </div>
 </header>
 
