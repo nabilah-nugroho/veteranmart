@@ -26,3 +26,35 @@ function initNavigation() {
 document.addEventListener('DOMContentLoaded', initNavigation);
 
 export { initNavigation };
+
+document.addEventListener('DOMContentLoaded', () => {
+    const navbar = document.getElementById('main-navbar');
+    const container = document.getElementById('navbar-container');
+
+    if (!navbar || !container) return;
+
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            navbar.classList.add('px-4', 'md:px-10', 'top-4');
+
+            container.classList.add(
+                'rounded-full',
+                'shadow-lg',
+                'shadow-black/5'
+            );
+
+            container.firstElementChild.classList.add('rounded-full');
+
+        } else {
+            navbar.classList.remove('px-4', 'md:px-10', 'top-4');
+
+            container.classList.remove(
+                'rounded-full',
+                'shadow-lg',
+                'shadow-black/5'
+            );
+
+            container.firstElementChild.classList.remove('rounded-full');
+        }
+    });
+});

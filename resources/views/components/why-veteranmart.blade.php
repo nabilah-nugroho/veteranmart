@@ -25,8 +25,9 @@
   <div class="mx-auto max-w-[680px] px-6 text-center">
     <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
       <span class="text-[#111827]">Why </span>
-      <span class="text-[#127A3E]">Veteranmart?</span>
-    </h2>
+  <span class="bg-gradient-to-r from-[#0B5D32] via-[#199653] to-[#75C99A] bg-clip-text text-transparent">
+      Veteranmart?
+</span>    </h2>
 
     <p class="mt-4 text-sm leading-relaxed text-[#1F2937] sm:text-[15px]">
       VeteranMart is more than just a marketplace. It's a dedicated platform designed to connect

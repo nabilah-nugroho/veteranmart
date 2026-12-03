@@ -21,15 +21,15 @@ class AuthController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email', 'ends_with:@upnvj.ac.id'],
+            'email' => ['required', 'email'],
             'password' => ['required', 'string'],
-        ], [
-            'email.ends_with' => 'Gunakan email mahasiswa dengan domain @upnvj.ac.id.',
         ]);
+
+        $credentials['email'] = strtolower($credentials['email']);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withErrors([
-                'email' => 'Email atau password tidak sesuai dengan akun dummy yang tersedia.',
+                'email' => 'Email atau password tidak sesuai.',
             ])->onlyInput('email');
         }
 

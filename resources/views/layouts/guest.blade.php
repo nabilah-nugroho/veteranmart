@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <link rel="icon" type="image/png" href="{{ asset('assets/Cute_Green_Shopping_Bag_Orbit_Mascot_1_4391743d.png') }}" />
     <link rel="apple-touch-icon" href="{{ asset('assets/Cute_Green_Shopping_Bag_Orbit_Mascot_1_4391743d.png') }}" />
-    <title>@yield('title', 'VeteranMart')</title>
+    <title>{{ $title ?? 'VeteranMart' }}</title>
     <meta name="description" content="VeteranMart adalah marketplace mahasiswa UPNVJ." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
