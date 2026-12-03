@@ -14,11 +14,17 @@ Route::middleware(['auth', 'verified', 'admin'])
     ->name('admin.')
     ->group(function (): void {
         Route::view('/', 'admin.dashboard')->name('dashboard');
-        Route::view('/users', 'admin.users.index')->name('users.index');
-        Route::view('/products', 'admin.products.index')->name('products.index');
-        Route::view('/categories', 'admin.categories.index')->name('categories.index');
-        Route::view('/meeting-points', 'admin.meeting-points.index')->name('meeting-points.index');
-        Route::view('/reports', 'admin.reports.index')->name('reports.index');
+        Route::view('/pengguna', 'admin.users.index')->name('users.index');
+        Route::view('/produk', 'admin.products.index')->name('products.index');
+        Route::view('/kategori', 'admin.categories.index')->name('categories.index');
+        Route::view('/meeting-point', 'admin.meeting-points.index')->name('meeting-points.index');
+        Route::view('/laporan', 'admin.reports.index')->name('reports.index');
+
+        Route::redirect('/users', '/admin/pengguna');
+        Route::redirect('/products', '/admin/produk');
+        Route::redirect('/categories', '/admin/kategori');
+        Route::redirect('/meeting-points', '/admin/meeting-point');
+        Route::redirect('/reports', '/admin/laporan');
     });
 
 // Endpoint API Admin (menggunakan session web auth + admin middleware)
