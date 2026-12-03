@@ -4,7 +4,9 @@
         ['label' => 'Katalog', 'path' => '/products', 'pattern' => 'products*'],
         ['label' => 'Produk Saya', 'path' => '/my-products', 'pattern' => 'my-products*'],
         ['label' => 'Favorit', 'path' => '/favorites', 'pattern' => 'favorites*'],
+        ['label' => 'Keranjang', 'path' => '/cart', 'pattern' => 'cart*'],
         ['label' => 'Pesanan', 'path' => '/orders', 'pattern' => 'orders*'],
+        ['label' => 'Chat', 'path' => '/chat', 'pattern' => 'chat*'],
         ['label' => 'Profil', 'path' => '/profile', 'pattern' => 'profile*'],
     ];
 @endphp
