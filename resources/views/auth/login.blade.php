@@ -13,20 +13,27 @@
         <div class="rounded-3xl border border-[#d4e8db] bg-white p-8 shadow-xl shadow-[#145c38]/10">
             <form method="POST" action="{{ route('login.store') }}" class="space-y-5">
                 @csrf
-                <div>
-                    <label for="email" class="mb-2 block text-sm font-medium text-[#123d29]">Email mahasiswa</label>
-                    <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="email" placeholder="nama@upnvj.ac.id" class="w-full rounded-xl border border-[#cfe2d6] bg-[#f8fcf9] px-4 py-3 text-[#123d29] outline-none transition placeholder:text-[#8aa398] focus:border-[#08733f] focus:ring-2 focus:ring-[#08733f]/20">
-                    @error('email')<p class="mt-2 text-sm text-rose-400">{{ $message }}</p>@enderror
-                </div>
-                <div>
-                    <label for="password" class="mb-2 block text-sm font-medium text-[#123d29]">Password</label>
-                    <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full rounded-xl border border-[#cfe2d6] bg-[#f8fcf9] px-4 py-3 text-[#123d29] outline-none transition placeholder:text-[#8aa398] focus:border-[#08733f] focus:ring-2 focus:ring-[#08733f]/20">
-                    @error('password')<p class="mt-2 text-sm text-rose-400">{{ $message }}</p>@enderror
-                </div>
+                <x-input
+                    name="email"
+                    label="Email mahasiswa"
+                    type="email"
+                    placeholder="nama@upnvj.ac.id"
+                    autocomplete="email"
+                    autofocus
+                    required
+                />
+                <x-input
+                    name="password"
+                    label="Password"
+                    type="password"
+                    placeholder="Masukkan password"
+                    autocomplete="current-password"
+                    required
+                />
                 <label class="flex items-center gap-2 text-sm text-slate-400">
                     <input type="checkbox" name="remember" class="rounded border-[#cfe2d6] text-[#08733f] focus:ring-[#08733f]"> Ingat saya
                 </label>
-                <button type="submit" class="w-full rounded-xl bg-[#08733f] px-4 py-3 font-bold text-white transition hover:bg-[#075b32] focus:outline-none focus:ring-2 focus:ring-[#08733f] focus:ring-offset-2">Masuk ke VeteranMart</button>
+                <x-button type="submit" class="w-full">Masuk ke VeteranMart</x-button>
             </form>
             <div class="mt-6 rounded-xl border border-[#bde3cc] bg-[#effaf3] p-4 text-sm text-[#527064]">
                 <p class="font-semibold text-[#08733f]">Akun dummy untuk demo</p>
