@@ -228,7 +228,24 @@ Ketentuan:
 
 Kombinasi user dan produk tidak boleh dibuat dua kali.
 
-## 8. Meeting Points
+## 8. Chat
+
+Chat menggunakan percakapan 1-on-1 antara buyer dan seller. Percakapan dapat
+dikaitkan dengan produk atau order. Implementasi awal menggunakan polling dari
+frontend, sehingga belum membutuhkan WebSocket.
+
+| Method | Endpoint | Auth | Keterangan |
+|---|---|---|---|
+| GET | /conversations | User | Daftar percakapan user |
+| POST | /conversations | User | Membuat percakapan produk/order |
+| GET | /conversations/{id} | Participant | Detail percakapan |
+| GET | /conversations/{id}/messages | Participant | Daftar pesan |
+| POST | /conversations/{id}/messages | Participant | Mengirim pesan |
+| PATCH | /messages/{id}/read | Participant | Menandai pesan sudah dibaca |
+
+User yang bukan buyer atau seller tidak dapat membaca percakapan maupun pesan.
+
+## 9. Meeting Points
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
@@ -246,7 +263,7 @@ Kombinasi user dan produk tidak boleh dibuat dua kali.
 }
 ~~~
 
-## 9. Orders dan Checkout
+## 10. Orders dan Checkout
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
@@ -291,7 +308,7 @@ cancelled
 rejected
 ~~~
 
-## 10. Reviews
+## 11. Reviews
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
@@ -314,7 +331,7 @@ Ketentuan:
 - Review hanya setelah order completed.
 - Satu reviewer hanya boleh review satu kali untuk satu order.
 
-## 11. Reports
+## 12. Reports
 
 | Method | Endpoint | Auth | Keterangan |
 |---|---|---|---|
