@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Masuk · VeteranMart'])
+@extends('layouts.guest', ['title' => 'Masuk · VeteranMart'])
 
 @section('content')
 <main class="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#e1f3e8] to-[#f5faf6] px-6 py-12">
