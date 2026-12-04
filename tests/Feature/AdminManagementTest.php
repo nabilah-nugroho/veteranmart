@@ -62,8 +62,8 @@ class AdminManagementTest extends TestCase
         $response->assertOk()
             ->assertJsonStructure([
                 'data' => [
-                    'users' => ['total', 'active', 'suspended'],
-                    'products' => ['total', 'available', 'sold'],
+                    'users' => ['total', 'active', 'pending', 'suspended'],
+                    'products' => ['total', 'aktif', 'terjual', 'disembunyikan'],
                     'categories' => ['total'],
                     'meeting_points' => ['total', 'active'],
                     'orders' => ['total'],
@@ -78,23 +78,33 @@ class AdminManagementTest extends TestCase
         $admin = $this->createAdmin();
         $student = $this->createStudent();
 
-        // 1. Update status user
+        // Update status user
+        $this->actingAs($admin)
+            ->patchJson("/api/admin/users/{$student->id}/status", ['status' => 'pending'])
+            ->assertOk();
+        $this->assertDatabaseHas('users', ['id' => $student->id, 'status' => 'pending']);
+
         $this->actingAs($admin)
             ->patchJson("/api/admin/users/{$student->id}/status", ['status' => 'suspended'])
             ->assertOk();
         $this->assertDatabaseHas('users', ['id' => $student->id, 'status' => 'suspended']);
 
-        // 2. CRUD Kategori
+        // CRUD Kategori
         $catRes = $this->actingAs($admin)
             ->postJson('/api/admin/categories', ['name' => 'Elektronik Kampus'])
             ->assertCreated();
         $categoryId = $catRes->json('data.id');
 
         $this->actingAs($admin)
-            ->putJson("/api/admin/categories/{$categoryId}", ['name' => 'Gadget & Elektronik'])
+            ->patchJson("/api/admin/categories/{$categoryId}", ['name' => 'Gadget & Elektronik'])
             ->assertOk();
 
-        // 3. Moderasi Produk
+        $this->actingAs($admin)
+            ->getJson('/api/admin/categories?per_page=10')
+            ->assertOk()
+            ->assertJsonStructure(['data', 'current_page', 'last_page', 'total']);
+
+        // Moderasi Produk
         $product = Product::create([
             'seller_id' => $student->id,
             'category_id' => $categoryId,
@@ -104,7 +114,7 @@ class AdminManagementTest extends TestCase
             'price' => 120000,
             'stock' => 1,
             'condition' => 'used',
-            'status' => 'available',
+            'status' => 'aktif',
         ]);
 
         // Kategori yang masih dipakai produk tidak boleh dihapus
@@ -113,11 +123,11 @@ class AdminManagementTest extends TestCase
             ->assertStatus(422);
 
         $this->actingAs($admin)
-            ->patchJson("/api/admin/products/{$product->id}/status", ['status' => 'archived'])
+            ->patchJson("/api/admin/products/{$product->id}/status", ['status' => 'disembunyikan'])
             ->assertOk();
-        $this->assertDatabaseHas('products', ['id' => $product->id, 'status' => 'archived']);
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'status' => 'disembunyikan']);
 
-        // 4. CRUD Meeting Point
+        // CRUD Meeting Point
         $mpRes = $this->actingAs($admin)
             ->postJson('/api/admin/meeting-points', [
                 'name' => 'Lobby Perpustakaan',
@@ -128,14 +138,19 @@ class AdminManagementTest extends TestCase
         $mpId = $mpRes->json('data.id');
 
         $this->actingAs($admin)
-            ->putJson("/api/admin/meeting-points/{$mpId}", [
+            ->patchJson("/api/admin/meeting-points/{$mpId}", [
                 'name' => 'Lobby Perpustakaan Utama',
                 'description' => 'Kampus Pondok Labu',
                 'is_active' => false,
             ])
             ->assertOk();
 
-        // 5. Tindak lanjut Laporan
+        $this->actingAs($admin)
+            ->getJson('/api/admin/meeting-points?per_page=10')
+            ->assertOk()
+            ->assertJsonStructure(['data', 'current_page', 'last_page', 'total']);
+
+        // Tindak lanjut Laporan
         $report = Report::create([
             'reporter_id' => $student->id,
             'product_id' => $product->id,
@@ -143,6 +158,14 @@ class AdminManagementTest extends TestCase
             'detail' => 'Foto berbeda dengan deskripsi',
             'status' => 'pending',
         ]);
+        $this->actingAs($admin)
+            ->get("/admin/laporan/{$report->id}")
+            ->assertOk();
+
+        $this->actingAs($admin)
+            ->getJson("/api/admin/reports/{$report->id}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $report->id);
 
         $this->actingAs($admin)
             ->patchJson("/api/admin/reports/{$report->id}/status", ['status' => 'resolved'])
