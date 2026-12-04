@@ -1,0 +1,6 @@
+/* Aturan CSS tambahan untuk  Katalog & Detail Produk */
+#catalog-grid img,
+#detail-main-image {
+    display: block;
+    max-width: 100%;
+}
