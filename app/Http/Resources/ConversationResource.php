@@ -28,6 +28,7 @@ class ConversationResource extends JsonResource
                 ? new MessageResource($this->lastMessage)
                 : null),
             'last_message_at' => $this->last_message_at,
+            'unread_count' => (int) ($this->unread_count ?? 0),
             'created_at' => $this->created_at,
         ];
     }
