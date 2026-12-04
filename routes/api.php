@@ -3,6 +3,7 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\ConversationController;
+use App\Http\Controllers\MeetingPointController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
@@ -17,11 +18,17 @@ Route::middleware('throttle:api')->group(function (): void {
 });
 
 Route::middleware(['web', 'throttle:api', 'auth', 'verified'])->group(function (): void {
+    Route::get('/favorites', [CartController::class, 'favorites'])->name('favorites.index');
+    Route::post('/favorites', [CartController::class, 'storeFavorite'])->name('favorites.store');
+    Route::delete('/favorites/{productId}', [CartController::class, 'destroyFavorite'])->name('favorites.destroy');
+
     Route::get('/cart', [CartController::class, 'show'])->name('cart.show');
     Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
     Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
     Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
     Route::delete('/cart', [CartController::class, 'clear'])->name('cart.clear');
+
+    Route::get('/meeting-points', [MeetingPointController::class, 'index'])->name('meeting-points.index');
 
     Route::get('/conversations', [ConversationController::class, 'index']);
     Route::post('/conversations', [ConversationController::class, 'store']);

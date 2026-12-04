@@ -19,6 +19,30 @@ class CartApiTest extends TestCase
         $this->withoutMiddleware(ValidateCsrfToken::class);
     }
 
+    public function test_user_can_add_view_and_remove_favorite(): void
+    {
+        $user = User::factory()->create();
+        $product = $this->product(stock: 5);
+
+        $this->actingAs($user)
+            ->postJson('/api/favorites', ['product_id' => $product->id])
+            ->assertStatus(201);
+
+        $this->actingAs($user)
+            ->getJson('/api/favorites')
+            ->assertOk()
+            ->assertJsonFragment(['product_id' => $product->id]);
+
+        $this->actingAs($user)
+            ->deleteJson("/api/favorites/{$product->id}")
+            ->assertOk();
+
+        $this->actingAs($user)
+            ->getJson('/api/favorites')
+            ->assertOk()
+            ->assertJsonMissing(['product_id' => $product->id]);
+    }
+
     public function test_user_can_add_and_view_a_product_in_cart(): void
     {
         $user = User::factory()->create();
@@ -52,6 +76,47 @@ class CartApiTest extends TestCase
             ->assertJsonPath('data.total_items', 3);
 
         $this->assertDatabaseCount('cart_items', 1);
+    }
+
+    public function test_user_can_update_and_remove_cart_item(): void
+    {
+        $user = User::factory()->create();
+        $product = $this->product(stock: 6);
+
+        $this->actingAs($user)->postJson('/api/cart/items', [
+            'product_id' => $product->id,
+            'quantity' => 2,
+        ])->assertOk();
+
+        $itemId = (int) $user->cart->items()->first()->id;
+
+        $this->actingAs($user)
+            ->patchJson("/api/cart/items/{$itemId}", ['quantity' => 4])
+            ->assertOk()
+            ->assertJsonPath('data.total_items', 4);
+
+        $this->actingAs($user)
+            ->deleteJson("/api/cart/items/{$itemId}")
+            ->assertOk();
+
+        $this->assertDatabaseMissing('cart_items', ['id' => $itemId]);
+    }
+
+    public function test_user_can_clear_cart(): void
+    {
+        $user = User::factory()->create();
+        $product = $this->product(stock: 5);
+
+        $this->actingAs($user)->postJson('/api/cart/items', [
+            'product_id' => $product->id,
+            'quantity' => 2,
+        ])->assertOk();
+
+        $this->actingAs($user)
+            ->deleteJson('/api/cart')
+            ->assertNoContent();
+
+        $this->assertDatabaseCount('cart_items', 0);
     }
 
     public function test_cart_rejects_quantity_above_stock(): void

@@ -7,9 +7,11 @@ use App\Http\Requests\UpdateCartItemRequest;
 use App\Http\Resources\CartResource;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Favorite;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -91,6 +93,64 @@ class CartController extends Controller
         $this->currentCart()->items()->delete();
 
         return response()->json(null, 204);
+    }
+
+    // --- Tambahan untuk API Favorit (vmart16) ---
+
+    public function favorites(Request $request): JsonResponse
+    {
+        $favorites = Favorite::query()
+            ->with('product')
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->get();
+
+        return response()->json([
+            'data' => $favorites,
+        ]);
+    }
+
+    public function storeFavorite(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+        ]);
+
+        $product = Product::findOrFail($validated['product_id']);
+
+        if ($product->status !== 'aktif') {
+            throw ValidationException::withMessages([
+                'product_id' => 'Produk sudah tidak aktif.',
+            ]);
+        }
+
+        $favorite = Favorite::firstOrCreate([
+            'user_id'    => $request->user()->id,
+            'product_id' => $product->id,
+        ]);
+
+        return response()->json([
+            'message' => 'Produk ditambahkan ke favorit.',
+            'data'    => $favorite->load('product'),
+        ], 201);
+    }
+
+    public function destroyFavorite(Request $request, int $productId): JsonResponse
+    {
+        $deleted = Favorite::query()
+            ->where('user_id', $request->user()->id)
+            ->where('product_id', $productId)
+            ->delete();
+
+        if ($deleted === 0) {
+            return response()->json([
+                'message' => 'Produk tidak ditemukan di daftar favorit.',
+            ], 404);
+        }
+
+        return response()->json([
+            'message' => 'Produk dihapus dari favorit.',
+        ]);
     }
 
     private function currentCart(): Cart

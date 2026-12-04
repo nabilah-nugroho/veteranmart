@@ -9,6 +9,7 @@
         ['label' => 'Chat', 'path' => '/chat', 'pattern' => 'chat*'],
         ['label' => 'Profil', 'path' => '/profile', 'pattern' => 'profile*'],
     ];
+    $currentUser = auth()->user();
 @endphp
 
 <header class="sticky top-0 z-40 border-b border-[#D4E8DB] bg-white">
@@ -29,7 +30,7 @@
                 </a>
             @endforeach
 
-            @if (auth()->user()?->role === 'admin')
+            @if ($currentUser?->role === 'admin')
                 <a
                     href="{{ url('/admin') }}"
                     @class([
@@ -45,8 +46,8 @@
 
         <div class="hidden items-center gap-3 lg:flex">
             <div class="text-right">
-                <p class="max-w-40 truncate text-sm font-bold text-[#173D29]">{{ auth()->user()->name }}</p>
-                <p class="text-xs capitalize text-[#6B8B7B]">{{ auth()->user()->role }}</p>
+                <p class="max-w-40 truncate text-sm font-bold text-[#173D29]">{{ $currentUser?->name ?? 'Pengguna' }}</p>
+                <p class="text-xs capitalize text-[#6B8B7B]">{{ $currentUser?->role ?? 'user' }}</p>
             </div>
 
             <form method="POST" action="{{ route('logout') }}">
@@ -81,22 +82,32 @@
                     @class([
                         'rounded-lg px-3 py-2.5 text-sm font-semibold',
                         'bg-[#EFFAF3] text-[#08733F]' => request()->is($link['pattern']),
-                        'text-[#527064]' => ! request()->is($link['pattern']),
+                        'text-[#527064] hover:bg-[#F5FAF6] hover:text-[#08733F]' => ! request()->is($link['pattern']),
                     ])
                 >
                     {{ $link['label'] }}
                 </a>
             @endforeach
 
-            @if (auth()->user()?->role === 'admin')
-                <a href="{{ url('/admin') }}" data-mobile-menu-link class="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#527064]">Admin</a>
+            @if ($currentUser?->role === 'admin')
+                <a
+                    href="{{ url('/admin') }}"
+                    data-mobile-menu-link
+                    @class([
+                        'rounded-lg px-3 py-2.5 text-sm font-semibold',
+                        'bg-[#EFFAF3] text-[#08733F]' => request()->is('admin*'),
+                        'text-[#527064] hover:bg-[#F5FAF6] hover:text-[#08733F]' => ! request()->is('admin*'),
+                    ])
+                >
+                    Admin
+                </a>
             @endif
         </nav>
 
         <div class="mt-4 flex items-center justify-between border-t border-[#D4E8DB] pt-4">
             <div>
-                <p class="text-sm font-bold text-[#173D29]">{{ auth()->user()->name }}</p>
-                <p class="text-xs capitalize text-[#6B8B7B]">{{ auth()->user()->role }}</p>
+                <p class="text-sm font-bold text-[#173D29]">{{ $currentUser?->name ?? 'Pengguna' }}</p>
+                <p class="text-xs capitalize text-[#6B8B7B]">{{ $currentUser?->role ?? 'user' }}</p>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
