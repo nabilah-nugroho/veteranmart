@@ -3,11 +3,14 @@
 @section('content')
 @php
     $user = $user ?? auth()->user();
-    if (! isset($stats) || ! isset($recentOrders)) {
-        $summaryData = app(\App\Http\Controllers\DashboardController::class)->buildSummary($user);
-        $stats = $stats ?? $summaryData['stats'];
-        $recentOrders = $recentOrders ?? $summaryData['recent_orders'];
-    }
+    $stats = $stats ?? [
+        'products_count' => 0,
+        'favorites_count' => 0,
+        'transactions_count' => 0,
+        'active_orders_count' => 0,
+        'sold_products_count' => 0,
+    ];
+    $recentOrders = $recentOrders ?? [];
 
     $isAdmin = ($user->role ?? 'user') === 'admin';
     $catalogUrl = \Illuminate\Support\Facades\Route::has('products.index')

@@ -56,7 +56,7 @@ class DashboardController extends Controller
      *     recent_orders: array<int, array<string, mixed>>
      * }
      */
-    public function buildSummary(User $user): array
+   private function buildSummary(User $user): array
     {
         return [
             'stats' => [
