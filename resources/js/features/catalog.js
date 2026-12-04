@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isOutOfStock = Number(item.stock ?? 1) === 0;
 
             return `
-                <a href="/katalog/${item.id}" class="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                <a href="/produk/${item.id}" class="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
                     <div class="relative aspect-square bg-gray-100 overflow-hidden">
                         <img src="${image}" alt="${item.name || item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                         ${isOutOfStock ? '<span class="absolute top-2 left-2 px-2 py-1 rounded-md bg-gray-900/80 text-white text-xs font-semibold">Tidak Tersedia</span>' : ''}

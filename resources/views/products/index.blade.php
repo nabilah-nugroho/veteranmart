@@ -4,10 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Katalog Produk - VeteranMart</title>
-    @vite(['resources/css/app.css', 'resources/css/features/catalog.css' 'resources/js/app.js', 'resources/js/features/catalog.js'])
+    @vite(['resources/css/app.css', 'resources/css/features/catalog.css', 'resources/js/app.js', 'resources/js/features/catalog.js'])
 </head>
 <body class="bg-gray-50 text-gray-800 overflow-x-hidden">
-    <x-dashboard-navbar />
+    @auth
+        <x-dashboard-navbar />
+    @else
+        <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+            <a href="{{ url('/') }}" class="text-lg font-bold text-[#173029]">VeteranMart</a>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('login') }}" class="text-sm font-medium text-[#173029] hover:underline">Masuk</a>
+                @if (Route::has('register'))
+                    <a href="{{ route('register') }}" class="rounded-lg bg-[#173029] px-4 py-2 text-sm font-medium text-white">Daftar</a>
+                @endif
+            </div>
+        </header>
+    @endauth
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
         {{-- Judul dan kotak pencarian --}}
