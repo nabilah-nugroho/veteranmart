@@ -58,11 +58,16 @@ class ProductImageApiTest extends TestCase
             ->assertOk();
     }
 
-    public function test_seller_cannot_access_or_modify_other_users_product(): void
+   public function test_seller_cannot_access_or_modify_other_users_product(): void
     {
         $owner = User::factory()->create();
         $intruder = User::factory()->create();
-        $product = Product::factory()->create(['user_id' => $owner->id]);
+        $category = Category::factory()->create(); // <-- Tambahkan ini
+        
+        $product = Product::factory()->create([
+            'user_id' => $owner->id,
+            'category_id' => $category->id, // <-- Tambahkan ini
+        ]);
 
         $this->actingAs($intruder, 'sanctum')
             ->patchJson("/api/products/{$product->id}", ['title' => 'Hacked'])
@@ -77,7 +82,12 @@ class ProductImageApiTest extends TestCase
     {
         Storage::fake('public');
         $seller = User::factory()->create();
-        $product = Product::factory()->create(['user_id' => $seller->id]);
+        $category = Category::factory()->create(); // <-- Tambahkan ini
+        
+        $product = Product::factory()->create([
+            'user_id' => $seller->id,
+            'category_id' => $category->id, // <-- Tambahkan ini
+        ]);
 
         // Test format & ukuran salah (>2MB dan PDF)
         $this->actingAs($seller, 'sanctum')

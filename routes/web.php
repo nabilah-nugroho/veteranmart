@@ -1,27 +1,14 @@
-use App\Http\Controllers\MeetingPointController;
-use App\Http\Controllers\OrderController;
-use App\Http\Controllers\ReviewController;
-use App\Http\Controllers\ReportController;
+<?php
 
-// Endpoint Publik / Meeting Point
-prefix: Route::get('/meeting-points', [MeetingPointController::class, 'index']);
-Route::get('/reviews', [ReviewController::class, 'index']);
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 
-// Endpoint yang memerlukan Login (Authentication)
-Route::middleware('auth:sanctum')->group(function () {
-    // Orders
-    Route::get('/orders', [OrderController::class, 'index']);
-    Route::post('/orders', [OrderController::class, 'store']);
-    Route::get('/orders/{order}', [OrderController::class, 'show']);
-    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
+Route::get('/', fn () => view('auth.login'));
+Route::get('/login', [AuthController::class, 'create'])->name('login');
+Route::post('/login', [AuthController::class, 'store'])->name('login.store');
+Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
-    // Reviews
-    Route::get('/reviews', [ReviewController::class, 'index']);
-    Route::post('/orders/{order}/reviews', [ReviewController::class, 'store']);
+Route::view('/dashboard', 'dashboard')->middleware('auth')->name('dashboard');
+Route::view('/produk', 'products.index')->name('products.index'); //untuk katalog
 
-    // Reports
-    Route::post('/reports', [ReportController::class, 'store']);
-    Route::get('/admin/reports', [ReportController::class, 'index']);
-    Route::get('/admin/reports/{report}', [ReportController::class, 'show']);
-    Route::patch('/admin/reports/{report}/status', [ReportController::class, 'updateStatus']);
-});
+require __DIR__.'/favorites.php';

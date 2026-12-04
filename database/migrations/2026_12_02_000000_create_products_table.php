@@ -9,10 +9,17 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up(): void
+   public function up(): void
     {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete(); // <-- Pastikan baris ini ada
+            $table->foreignId('category_id')->constrained()->cascadeOnDelete();
+            $table->string('title');
+            $table->decimal('price', 12, 2);
+            $table->integer('stock');
+            $table->enum('condition', ['new', 'used']);
+            $table->text('description');
             $table->timestamps();
         });
     }

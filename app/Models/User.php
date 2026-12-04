@@ -2,14 +2,18 @@
 
 namespace App\Models;
 
-// ... use statements yang sudah ada ...
+use Illuminate\Foundation\Auth\User as Authenticatable; // <-- Tambahkan baris ini
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    // ... trait dan konfigurasi lain ...
+    use HasFactory, Notifiable;
 
     public function products()
     {
         return $this->hasMany(Product::class);
     }
+    
+    // ... sisa kode user lainnya ...
 }
