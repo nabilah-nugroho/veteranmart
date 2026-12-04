@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Katalog Produk - VeteranMart</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/features/catalog.js'])
+    @vite(['resources/css/app.css', 'resources/css/features/catalog.css' 'resources/js/app.js', 'resources/js/features/catalog.js'])
 </head>
 <body class="bg-gray-50 text-gray-800 overflow-x-hidden">
     <x-dashboard-navbar />

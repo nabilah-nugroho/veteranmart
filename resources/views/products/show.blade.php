@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detail Produk - VeteranMart</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/features/product-detail.js'])
+    @vite(['resources/css/app.css','resources/css/features/catalog.css','resources/js/app.js', 'resources/js/features/product-detail.js'])
 </head>
 <body class="bg-gray-50 text-gray-800 overflow-x-hidden">
     <x-dashboard-navbar />
@@ -12,7 +12,7 @@
     <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
         {{-- Tombol kembali ke katalog --}}
         <div>
-            <a href="/katalog" class="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl text-sm font-semibold text-gray-600 hover:text-[#127A3E] hover:bg-white transition">
+            <a href="/produk" class="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl text-sm font-semibold text-gray-600 hover:text-[#127A3E] hover:bg-white transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
@@ -29,7 +29,7 @@
         <div id="detail-error" class="hidden bg-white rounded-xl border border-gray-200 p-10 text-center space-y-3">
             <p id="detail-error-title" class="text-lg font-bold text-gray-900">Produk tidak ditemukan</p>
             <p id="detail-error-message" class="text-sm text-gray-500">Produk yang kamu cari mungkin sudah dihapus atau alamat tidak valid.</p>
-            <a href="/katalog" class="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-[#127A3E] text-white text-sm font-semibold hover:opacity-95">
+            <a href="/produk" class="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-[#127A3E] text-white text-sm font-semibold hover:opacity-95">
                 Lihat Produk Lainnya
             </a>
         </div>
