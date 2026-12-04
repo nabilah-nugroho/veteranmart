@@ -52,32 +52,51 @@
                 const d = res.data;
 
                 document.getElementById('stat-users-total').textContent = new Intl.NumberFormat('id-ID').format(d.users.total);
-                document.getElementById('stat-products-total').textContent = new Intl.NumberFormat('id-ID').format(d.products.available ?? d.products.total);
+                document.getElementById('stat-products-total').textContent = new Intl.NumberFormat('id-ID').format(d.products.aktif ?? d.products.total);
                 document.getElementById('stat-orders-total').textContent = new Intl.NumberFormat('id-ID').format(d.orders.total);
                 document.getElementById('stat-reports-pending').textContent = String(d.reports.pending).padStart(2, '0');
 
                 const tbody = document.getElementById('recent-reports-body');
+                tbody.replaceChildren();
+                
                 if (!d.recent_reports || d.recent_reports.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-8 text-center text-gray-400">Belum ada laporan masuk.</td></tr>';
+                    const tr = document.createElement('tr');
+                    const td = document.createElement('td'); 
+                    td.colSpan = 4;
+                    td.className = 'px-5 py-8 text-center text-gray-400';
+                    td.textContent = 'Belum ada laporan masuk.';
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
                     return;
                 }
 
-                tbody.innerHTML = d.recent_reports.map(r => {
-                    const code = `LP-${String(r.id).padStart(3, '0')}`;
-                    const subject = r.product?.title || r.reported_user?.name || 'Laporan Umum';
-                    return `
-                        <tr class="hover:bg-gray-50/60">
-                            <td class="px-5 py-3.5 font-medium text-gray-800">${code} · ${subject}</td>
-                            <td class="px-5 py-3.5 text-gray-600">${r.reason}</td>
-                            <td class="px-5 py-3.5 text-gray-600">${statusLabel[r.status] || r.status}</td>
-                            <td class="px-5 py-3.5">
-                                <a href="{{ route('admin.reports.index') }}" class="font-bold text-[#127A3E] hover:underline">
-                                    Tinjau →
-                                </a>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
+                        d.recent_reports.forEach(r => {
+                         const code = `LP-${String(r.id).padStart(3, '0')}`;
+                         const subject = r.product?.title || r.reported_user?.name || 'Laporan Umum';
+                         const tr = document.createElement('tr');
+                         tr.className = 'hover:bg-gray-50/60';
+                         const tdCode = document.createElement('td');
+                         tdCode.className = 'px-5 py-3.5 font-medium text-gray-800';
+                         tdCode.textContent = `${code} · ${subject}`;
+                         
+                         const tdReason = document.createElement('td');
+                         tdReason.className = 'px-5 py-3.5 text-gray-600';
+                         tdReason.textContent = r.reason || '-';
+                         const tdStatus = document.createElement('td');
+                         tdStatus.className = 'px-5 py-3.5 text-gray-600';
+                         tdStatus.textContent = statusLabel[r.status] || r.status;
+                         
+                         const tdAction = document.createElement('td');
+                         tdAction.className = 'px-5 py-3.5';
+                         const link = document.createElement('a');
+                         link.href = `/admin/laporan/${encodeURIComponent(r.id)}`;
+                         link.className = 'font-bold text-[#127A3E] hover:underline';
+                         link.textContent = 'Tinjau →';
+                         tdAction.appendChild(link);
+                         
+                         tr.append(tdCode, tdReason, tdStatus, tdAction);
+                         tbody.appendChild(tr);
+                         });
             } catch (err) {
                 window.showAdminToast(err.message, 'error');
             }

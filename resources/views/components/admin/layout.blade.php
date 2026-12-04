@@ -51,6 +51,15 @@
     <div id="admin-toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl px-4 py-3 text-xs font-semibold text-white shadow-lg transition-all"></div>
 
     <script>
+        window.escapeHtml = function (value) {
+             if (value === null || value === undefined) return '';
+             return String(value)
+             .replace(/&/g, '&amp;')
+             .replace(/</g, '&lt;')
+             .replace(/>/g, '&gt;')
+             .replace(/"/g, '&quot;')
+             .replace(/'/g, '&#039;');
+        };
         window.adminFetch = async function (url, options = {}) {
             const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
             const headers = {

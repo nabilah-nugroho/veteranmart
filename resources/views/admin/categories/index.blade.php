@@ -7,9 +7,25 @@
     </x-slot:action>
 
     <x-admin.table :headers="['Nama Kategori', 'Jumlah Produk', 'Status', 'Aksi']" tbodyId="categories-tbody" caption="Data kategori marketplace">
+        <x-slot:toolbar>
+            <input id="category-search" type="text" placeholder="Cari nama kategori..."
+                class="w-full sm:w-64 rounded-xl border border-gray-200 px-3.5 py-2 text-xs focus:border-[#127A3E] focus:outline-none" />
+            <span id="categories-count-info" class="text-xs text-gray-400">Memuat data...</span>
+        </x-slot:toolbar>
+
         <tr>
             <td colspan="4" class="px-5 py-8 text-center text-gray-400">Memuat daftar kategori...</td>
         </tr>
+
+        <x-slot:footer>
+            <div class="flex items-center justify-between text-xs text-gray-500">
+                <span id="categories-page-info">Halaman 1</span>
+                <div class="flex gap-2">
+                    <button id="categories-prev" type="button" class="px-3 py-1 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40">Sebelumnya</button>
+                    <button id="categories-next" type="button" class="px-3 py-1 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40">Berikutnya</button>
+                </div>
+            </div>
+        </x-slot:footer>
     </x-admin.table>
 
     <div id="category-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 p-4">
@@ -41,36 +57,77 @@
 
     @push('scripts')
     <script>
-        async function loadCategories() {
+        let categoryPage = 1;
+        let categoryTimer = null;
+
+        async function loadCategories(page = 1) {
+            categoryPage = page;
+            const search = document.getElementById('category-search').value.trim();
+            const params = new URLSearchParams({ page, per_page: 10 });
+            if (search) params.set('search', search);
+
             try {
-                const res = await window.adminFetch('{{ route('api.admin.categories.index') }}');
+                const res = await window.adminFetch(`{{ route('api.admin.categories.index') }}?${params.toString()}`);
                 const items = res.data || [];
                 const tbody = document.getElementById('categories-tbody');
 
+                document.getElementById('categories-count-info').textContent = `Total ${res.total ?? items.length} kategori`;
+                document.getElementById('categories-page-info').textContent = `Halaman ${res.current_page ?? 1} dari ${res.last_page ?? 1}`;
+                document.getElementById('categories-prev').disabled = (res.current_page ?? 1) <= 1;
+                document.getElementById('categories-next').disabled = (res.current_page ?? 1) >= (res.last_page ?? 1);
+
+                tbody.replaceChildren();
+
                 if (items.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-8 text-center text-gray-400">Belum ada kategori.</td></tr>';
+                    const tr = document.createElement('tr');
+                    const td = document.createElement('td');
+                    td.colSpan = 4;
+                    td.className = 'px-5 py-8 text-center text-gray-400';
+                    td.textContent = 'Belum ada kategori.';
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
                     return;
                 }
 
-                tbody.innerHTML = items.map(c => `
-                    <tr class="hover:bg-gray-50/60">
-                        <td class="px-5 py-3.5 font-medium text-gray-800">${c.name}</td>
-                        <td class="px-5 py-3.5 text-gray-600">${c.products_count ?? 0} produk</td>
-                        <td class="px-5 py-3.5 text-gray-600">Aktif</td>
-                        <td class="px-5 py-3.5">
-                            <div class="flex items-center gap-3">
-                                <button type="button" onclick='openCategoryModal(${c.id}, ${JSON.stringify(c.name)})'
-                                    class="font-bold text-[#127A3E] hover:underline">
-                                    Edit
-                                </button>
-                                <button type="button" onclick="deleteCategory(${c.id})"
-                                    class="font-bold text-red-500 hover:underline">
-                                    Hapus
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `).join('');
+                items.forEach(c => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-gray-50/60';
+
+                    const tdName = document.createElement('td');
+                    tdName.className = 'px-5 py-3.5 font-medium text-gray-800';
+                    tdName.textContent = c.name;
+
+                    const tdCount = document.createElement('td');
+                    tdCount.className = 'px-5 py-3.5 text-gray-600';
+                    tdCount.textContent = `${c.products_count ?? 0} produk`;
+
+                    const tdStatus = document.createElement('td');
+                    tdStatus.className = 'px-5 py-3.5 text-gray-600';
+                    tdStatus.textContent = 'Aktif';
+
+                    const tdAction = document.createElement('td');
+                    tdAction.className = 'px-5 py-3.5';
+                    const wrap = document.createElement('div');
+                    wrap.className = 'flex items-center gap-3';
+
+                    const btnEdit = document.createElement('button');
+                    btnEdit.type = 'button';
+                    btnEdit.className = 'font-bold text-[#127A3E] hover:underline';
+                    btnEdit.textContent = 'Edit';
+                    btnEdit.addEventListener('click', () => openCategoryModal(c.id, c.name));
+
+                    const btnDelete = document.createElement('button');
+                    btnDelete.type = 'button';
+                    btnDelete.className = 'font-bold text-red-500 hover:underline';
+                    btnDelete.textContent = 'Hapus';
+                    btnDelete.addEventListener('click', () => deleteCategory(c.id));
+
+                    wrap.append(btnEdit, btnDelete);
+                    tdAction.appendChild(wrap);
+
+                    tr.append(tdName, tdCount, tdStatus, tdAction);
+                    tbody.appendChild(tr);
+                });
             } catch (err) {
                 window.showAdminToast(err.message, 'error');
             }
@@ -96,21 +153,27 @@
             try {
                 const res = await window.adminFetch(`/api/admin/categories/${id}`, { method: 'DELETE' });
                 window.showAdminToast(res.message || 'Kategori dihapus.');
-                loadCategories();
+                loadCategories(categoryPage);
             } catch (err) {
                 window.showAdminToast(err.message, 'error');
             }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            loadCategories();
+            loadCategories(1);
+            document.getElementById('category-search').addEventListener('input', () => {
+                clearTimeout(categoryTimer);
+                categoryTimer = setTimeout(() => loadCategories(1), 300);
+            });
+            document.getElementById('categories-prev').addEventListener('click', () => loadCategories(categoryPage - 1));
+            document.getElementById('categories-next').addEventListener('click', () => loadCategories(categoryPage + 1));
 
             document.getElementById('category-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const id = document.getElementById('category-id').value;
                 const name = document.getElementById('category-name').value.trim();
                 const url = id ? `/api/admin/categories/${id}` : '{{ route('api.admin.categories.store') }}';
-                const method = id ? 'PUT' : 'POST';
+                const method = id ? 'PATCH' : 'POST';
 
                 try {
                     const res = await window.adminFetch(url, {
@@ -119,7 +182,7 @@
                     });
                     window.showAdminToast(res.message || 'Kategori disimpan.');
                     closeCategoryModal();
-                    loadCategories();
+                    loadCategories(categoryPage);
                 } catch (err) {
                     window.showAdminToast(err.message, 'error');
                 }

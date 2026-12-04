@@ -6,9 +6,9 @@
                     class="w-full sm:w-64 rounded-xl border border-gray-200 px-3.5 py-2 text-xs focus:border-[#127A3E] focus:outline-none" />
                 <select id="product-status-filter" class="rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-[#127A3E] focus:outline-none">
                     <option value="">Semua Status</option>
-                    <option value="available">Aktif</option>
-                    <option value="sold">Stok habis</option>
-                    <option value="archived">Disembunyikan</option>
+                    <option value="aktif">Aktif</option>
+                    <option value="terjual">Terjual</option>
+                    <option value="disembunyikan">Disembunyikan</option>
                 </select>
             </div>
             <span id="products-count-info" class="text-xs text-gray-400">Memuat data...</span>
@@ -53,42 +53,68 @@
                 document.getElementById('products-prev').disabled = (meta.current_page ?? 1) <= 1;
                 document.getElementById('products-next').disabled = (meta.current_page ?? 1) >= (meta.last_page ?? 1);
 
+                const statusText = {
+                    aktif: 'Aktif',
+                    terjual: 'Terjual',
+                    disembunyikan: 'Disembunyikan',
+                };
+                
+                tbody.replaceChildren();
+                
                 if (products.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-8 text-center text-gray-400">Tidak ada produk ditemukan.</td></tr>';
+                    const tr = document.createElement('tr');
+                    const td = document.createElement('td');
+                    td.colSpan = 4;
+                    td.className = 'px-5 py-8 text-center text-gray-400';
+                    td.textContent = 'Tidak ada produk ditemukan.';
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
                     return;
                 }
-
-                const statusText = {
-                    available: 'Aktif',
-                    sold: 'Stok habis',
-                    archived: 'Disembunyikan',
-                };
-
-                tbody.innerHTML = products.map(p => {
-                    const isHidden = p.status === 'archived';
-                    const nextStatus = isHidden ? 'available' : 'archived';
+                
+                products.forEach(p => {
+                    const isHidden = p.status === 'disembunyikan';
+                    const nextStatus = isHidden ? 'aktif' : 'disembunyikan';
                     const toggleLabel = isHidden ? 'Tampilkan' : 'Sembunyikan';
-
-                    return `
-                        <tr class="hover:bg-gray-50/60">
-                            <td class="px-5 py-3.5 font-medium text-gray-800">${p.title}</td>
-                            <td class="px-5 py-3.5 text-gray-600">${p.seller?.name ?? '-'}</td>
-                            <td class="px-5 py-3.5 text-gray-600">${statusText[p.status] || p.status}</td>
-                            <td class="px-5 py-3.5">
-                                <div class="flex items-center gap-3">
-                                    <button type="button" onclick="updateProductStatus(${p.id}, '${nextStatus}')"
-                                        class="font-bold text-[#127A3E] hover:underline">
-                                        ${toggleLabel}
-                                    </button>
-                                    <button type="button" onclick="deleteProduct(${p.id})"
-                                        class="font-bold text-red-500 hover:underline">
-                                        Hapus
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
+                    
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-gray-50/60';
+                    
+                    const tdTitle = document.createElement('td');
+                    tdTitle.className = 'px-5 py-3.5 font-medium text-gray-800';
+                    tdTitle.textContent = p.title;
+                    
+                    const tdSeller = document.createElement('td');
+                    tdSeller.className = 'px-5 py-3.5 text-gray-600';
+                    tdSeller.textContent = p.seller?.name ?? '-';
+                    
+                    const tdStatus = document.createElement('td');
+                    tdStatus.className = 'px-5 py-3.5 text-gray-600';
+                    tdStatus.textContent = statusText[p.status] || p.status;
+                    
+                    const tdAction = document.createElement('td');
+                    tdAction.className = 'px-5 py-3.5';
+                    const wrap = document.createElement('div');
+                    wrap.className = 'flex items-center gap-3';
+                    
+                    const btnToggle = document.createElement('button');
+                    btnToggle.type = 'button';
+                    btnToggle.className = 'font-bold text-[#127A3E] hover:underline';
+                    btnToggle.textContent = toggleLabel;
+                    btnToggle.addEventListener('click', () => updateProductStatus(p.id, nextStatus));
+                    
+                    const btnDelete = document.createElement('button');
+                    btnDelete.type = 'button';
+                    btnDelete.className = 'font-bold text-red-500 hover:underline';
+                    btnDelete.textContent = 'Hapus';
+                    btnDelete.addEventListener('click', () => deleteProduct(p.id));
+                    
+                    wrap.append(btnToggle, btnDelete);
+                    tdAction.appendChild(wrap);
+                    
+                    tr.append(tdTitle, tdSeller, tdStatus, tdAction);
+                    tbody.appendChild(tr);
+                });
             } catch (err) {
                 window.showAdminToast(err.message, 'error');
             }

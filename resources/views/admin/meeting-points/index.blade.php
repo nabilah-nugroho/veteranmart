@@ -7,9 +7,32 @@
     </x-slot:action>
 
     <x-admin.table :headers="['Lokasi', 'Kampus / Keterangan', 'Status', 'Aksi']" tbodyId="mp-tbody" caption="Data meeting point marketplace">
+        <x-slot:toolbar>
+            <div class="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
+                <input id="mp-search" type="text" placeholder="Cari lokasi atau kampus..."
+                    class="w-full sm:w-64 rounded-xl border border-gray-200 px-3.5 py-2 text-xs focus:border-[#127A3E] focus:outline-none" />
+                <select id="mp-status-filter" class="rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-[#127A3E] focus:outline-none">
+                    <option value="">Semua Status</option>
+                    <option value="true">Aktif</option>
+                    <option value="false">Nonaktif</option>
+                </select>
+            </div>
+            <span id="mp-count-info" class="text-xs text-gray-400">Memuat data...</span>
+        </x-slot:toolbar>
+
         <tr>
             <td colspan="4" class="px-5 py-8 text-center text-gray-400">Memuat daftar meeting point...</td>
         </tr>
+
+        <x-slot:footer>
+            <div class="flex items-center justify-between text-xs text-gray-500">
+                <span id="mp-page-info">Halaman 1</span>
+                <div class="flex gap-2">
+                    <button id="mp-prev" type="button" class="px-3 py-1 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40">Sebelumnya</button>
+                    <button id="mp-next" type="button" class="px-3 py-1 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40">Berikutnya</button>
+                </div>
+            </div>
+        </x-slot:footer>
     </x-admin.table>
 
     <div id="mp-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 p-4">
@@ -52,36 +75,79 @@
 
     @push('scripts')
     <script>
-        async function loadMeetingPoints() {
+        let mpPage = 1;
+        let mpTimer = null;
+
+        async function loadMeetingPoints(page = 1) {
+            mpPage = page;
+            const search = document.getElementById('mp-search').value.trim();
+            const isActive = document.getElementById('mp-status-filter').value;
+            const params = new URLSearchParams({ page, per_page: 10 });
+            if (search) params.set('search', search);
+            if (isActive !== '') params.set('is_active', isActive);
+
             try {
-                const res = await window.adminFetch('{{ route('api.admin.meeting-points.index') }}');
+                const res = await window.adminFetch(`{{ route('api.admin.meeting-points.index') }}?${params.toString()}`);
                 const items = res.data || [];
                 const tbody = document.getElementById('mp-tbody');
 
+                document.getElementById('mp-count-info').textContent = `Total ${res.total ?? items.length} lokasi`;
+                document.getElementById('mp-page-info').textContent = `Halaman ${res.current_page ?? 1} dari ${res.last_page ?? 1}`;
+                document.getElementById('mp-prev').disabled = (res.current_page ?? 1) <= 1;
+                document.getElementById('mp-next').disabled = (res.current_page ?? 1) >= (res.last_page ?? 1);
+
+                tbody.replaceChildren();
+
                 if (items.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-8 text-center text-gray-400">Belum ada meeting point.</td></tr>';
+                    const tr = document.createElement('tr');
+                    const td = document.createElement('td');
+                    td.colSpan = 4;
+                    td.className = 'px-5 py-8 text-center text-gray-400';
+                    td.textContent = 'Belum ada meeting point.';
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
                     return;
                 }
 
-                tbody.innerHTML = items.map(mp => `
-                    <tr class="hover:bg-gray-50/60">
-                        <td class="px-5 py-3.5 font-medium text-gray-800">${mp.name}</td>
-                        <td class="px-5 py-3.5 text-gray-600">${mp.description || '-'}</td>
-                        <td class="px-5 py-3.5 text-gray-600">${mp.is_active ? 'Aktif' : 'Nonaktif'}</td>
-                        <td class="px-5 py-3.5">
-                            <div class="flex items-center gap-3">
-                                <button type="button" onclick='openMpModal(${JSON.stringify(mp)})'
-                                    class="font-bold text-[#127A3E] hover:underline">
-                                    Edit
-                                </button>
-                                <button type="button" onclick="deleteMp(${mp.id})"
-                                    class="font-bold text-red-500 hover:underline">
-                                    Hapus
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `).join('');
+                items.forEach(mp => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-gray-50/60';
+
+                    const tdName = document.createElement('td');
+                    tdName.className = 'px-5 py-3.5 font-medium text-gray-800';
+                    tdName.textContent = mp.name;
+
+                    const tdDesc = document.createElement('td');
+                    tdDesc.className = 'px-5 py-3.5 text-gray-600';
+                    tdDesc.textContent = mp.description || '-';
+
+                    const tdStatus = document.createElement('td');
+                    tdStatus.className = 'px-5 py-3.5 text-gray-600';
+                    tdStatus.textContent = mp.is_active ? 'Aktif' : 'Nonaktif';
+
+                    const tdAction = document.createElement('td');
+                    tdAction.className = 'px-5 py-3.5';
+                    const wrap = document.createElement('div');
+                    wrap.className = 'flex items-center gap-3';
+
+                    const btnEdit = document.createElement('button');
+                    btnEdit.type = 'button';
+                    btnEdit.className = 'font-bold text-[#127A3E] hover:underline';
+                    btnEdit.textContent = 'Edit';
+                    btnEdit.addEventListener('click', () => openMpModal(mp));
+
+                    const btnDelete = document.createElement('button');
+                    btnDelete.type = 'button';
+                    btnDelete.className = 'font-bold text-red-500 hover:underline';
+                    btnDelete.textContent = 'Hapus';
+                    btnDelete.addEventListener('click', () => deleteMp(mp.id));
+
+                    wrap.append(btnEdit, btnDelete);
+                    tdAction.appendChild(wrap);
+
+                    tr.append(tdName, tdDesc, tdStatus, tdAction);
+                    tbody.appendChild(tr);
+                });
             } catch (err) {
                 window.showAdminToast(err.message, 'error');
             }
@@ -109,14 +175,21 @@
             try {
                 const res = await window.adminFetch(`/api/admin/meeting-points/${id}`, { method: 'DELETE' });
                 window.showAdminToast(res.message || 'Meeting point dihapus.');
-                loadMeetingPoints();
+                loadMeetingPoints(mpPage);
             } catch (err) {
                 window.showAdminToast(err.message, 'error');
             }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            loadMeetingPoints();
+            loadMeetingPoints(1);
+            document.getElementById('mp-search').addEventListener('input', () => {
+                clearTimeout(mpTimer);
+                mpTimer = setTimeout(() => loadMeetingPoints(1), 300);
+            });
+            document.getElementById('mp-status-filter').addEventListener('change', () => loadMeetingPoints(1));
+            document.getElementById('mp-prev').addEventListener('click', () => loadMeetingPoints(mpPage - 1));
+            document.getElementById('mp-next').addEventListener('click', () => loadMeetingPoints(mpPage + 1));
 
             document.getElementById('mp-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
@@ -127,7 +200,7 @@
                     is_active: document.getElementById('mp-active').checked,
                 };
                 const url = id ? `/api/admin/meeting-points/${id}` : '{{ route('api.admin.meeting-points.store') }}';
-                const method = id ? 'PUT' : 'POST';
+                const method = id ? 'PATCH' : 'POST';
 
                 try {
                     const res = await window.adminFetch(url, {
@@ -136,7 +209,7 @@
                     });
                     window.showAdminToast(res.message || 'Meeting point disimpan.');
                     closeMpModal();
-                    loadMeetingPoints();
+                    loadMeetingPoints(mpPage);
                 } catch (err) {
                     window.showAdminToast(err.message, 'error');
                 }

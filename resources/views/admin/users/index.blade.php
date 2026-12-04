@@ -7,6 +7,7 @@
                 <select id="user-status-filter" class="rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-[#127A3E] focus:outline-none">
                     <option value="">Semua Status</option>
                     <option value="active">Aktif</option>
+                    <option value="pending">Menunggu Verifikasi</option>
                     <option value="suspended">Dibatasi</option>
                     <option value="inactive">Nonaktif</option>
                 </select>
@@ -53,36 +54,57 @@
                 document.getElementById('users-prev').disabled = (meta.current_page ?? 1) <= 1;
                 document.getElementById('users-next').disabled = (meta.current_page ?? 1) >= (meta.last_page ?? 1);
 
-                if (users.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-8 text-center text-gray-400">Tidak ada pengguna ditemukan.</td></tr>';
-                    return;
-                }
-
                 const statusText = {
                     active: 'Aktif',
                     suspended: 'Dibatasi',
+                    pending: 'Menunggu Verifikasi',
                     inactive: 'Nonaktif',
                 };
-
-                tbody.innerHTML = users.map(u => {
+                
+                tbody.replaceChildren();
+                
+                if (users.length === 0) {
+                    const tr = document.createElement('tr');
+                    const td = document.createElement('td');
+                    td.colSpan = 4;
+                    td.className = 'px-5 py-8 text-center text-gray-400';
+                    td.textContent = 'Tidak ada pengguna ditemukan.';
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
+                    return;
+                }
+                
+                users.forEach(u => {
                     const isActive = u.status === 'active';
                     const nextStatus = isActive ? 'suspended' : 'active';
                     const actionLabel = isActive ? 'Batasi Akses' : 'Aktifkan';
-
-                    return `
-                        <tr class="hover:bg-gray-50/60">
-                            <td class="px-5 py-3.5 font-medium text-gray-800">${u.name}</td>
-                            <td class="px-5 py-3.5 text-gray-600">${u.email}</td>
-                            <td class="px-5 py-3.5 text-gray-600">${statusText[u.status] || u.status}</td>
-                            <td class="px-5 py-3.5">
-                                <button type="button" onclick="toggleUserStatus(${u.id}, '${nextStatus}')"
-                                    class="font-bold text-[#127A3E] hover:underline">
-                                    ${actionLabel}
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-gray-50/60';
+                    
+                    const tdName = document.createElement('td');
+                    tdName.className = 'px-5 py-3.5 font-medium text-gray-800';
+                    tdName.textContent = u.name;
+                    
+                    const tdEmail = document.createElement('td');
+                    tdEmail.className = 'px-5 py-3.5 text-gray-600';
+                    tdEmail.textContent = u.email;
+                    
+                    const tdStatus = document.createElement('td');
+                    tdStatus.className = 'px-5 py-3.5 text-gray-600';
+                    tdStatus.textContent = statusText[u.status] || u.status;
+                    
+                    const tdAction = document.createElement('td');
+                    tdAction.className = 'px-5 py-3.5';
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'font-bold text-[#127A3E] hover:underline';
+                    btn.textContent = actionLabel;
+                    btn.addEventListener('click', () => toggleUserStatus(u.id, nextStatus));
+                    tdAction.appendChild(btn);
+                    
+                    tr.append(tdName, tdEmail, tdStatus, tdAction);
+                    tbody.appendChild(tr);
+                });
             } catch (err) {
                 window.showAdminToast(err.message, 'error');
             }
