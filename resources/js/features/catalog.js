@@ -15,6 +15,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortSelect = document.querySelector('[data-filter-sort]');
     const resetBtn = document.querySelector('[data-reset-filter]');
 
+    // Gambar contoh berdasarkan kata kunci produk
+    const KEYWORD_IMAGES = [
+        { keywords: ['laptop', 'notebook', 'macbook'], image: '/images/products/produk-1.jpg' },
+        { keywords: ['kemeja', 'baju', 'kaos', 'jaket', 'almamater'], image: '/images/products/produk-2.jpg' },
+        { keywords: ['kalkulator'], image: '/images/products/produk-3.jpg' },
+        { keywords: ['buku', 'modul', 'novel', 'komik'], image: '/images/products/produk-4.jpg' },
+    ];
+
+    const DEFAULT_PLACEHOLDER = 'https://placehold.co/400x400/e5e7eb/6b7280?text=Produk';
+
+    function getProductImage(item) {
+        // 1. Foto dari database
+        if (Array.isArray(item.images) && item.images.length > 0) {
+            const firstImg = item.images[0];
+            return firstImg.url || firstImg.image_url || firstImg;
+        }
+        if (item.image_url) return item.image_url;
+        if (item.thumbnail) return item.thumbnail;
+
+        // 2. Cocokkan kata kunci
+        const nama = (item.name || item.title || '').toLowerCase();
+        const matched = KEYWORD_IMAGES.find((entry) =>
+            entry.keywords.some((kw) => nama.includes(kw))
+        );
+
+        // 3. Gambar abu-abu default
+        return matched ? matched.image : DEFAULT_PLACEHOLDER;
+    }
+
     // Status filter aktif
     const state = {
         search: '',
@@ -99,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Cetak kartu produk ke dalam grid
     function renderProducts(products) {
         gridEl.innerHTML = products.map((item) => {
-            const image = item.image_url || item.thumbnail || 'https://placehold.co/400x400/e5e7eb/6b7280?text=Produk';
+            const image = getProductImage(item);
             const seller = item.seller?.name || item.user?.name || 'Penjual VeteranMart';
             const rating = Number(item.rating || 0).toFixed(1);
             const isOutOfStock = Number(item.stock ?? 1) === 0;
@@ -107,8 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return `
                 <a href="/produk/${item.id}" class="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
                     <div class="relative aspect-square bg-gray-100 overflow-hidden">
-                        <img src="${image}" alt="${item.name || item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                        ${isOutOfStock ? '<span class="absolute top-2 left-2 px-2 py-1 rounded-md bg-gray-900/80 text-white text-xs font-semibold">Tidak Tersedia</span>' : ''}
+                        <img src="${image}" alt="${item.name || item.title}" onerror="this.onerror=null;this.src='${DEFAULT_PLACEHOLDER}';" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">                        ${isOutOfStock ? '<span class="absolute top-2 left-2 px-2 py-1 rounded-md bg-gray-900/80 text-white text-xs font-semibold">Tidak Tersedia</span>' : ''}
                     </div>
                     <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2">
                         <div>
