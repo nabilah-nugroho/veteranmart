@@ -14,8 +14,8 @@
             <label for="filter-condition" class="block text-xs font-semibold text-gray-600 mb-1">Kondisi</label>
             <select id="filter-condition" data-filter-condition class="w-full min-h-[44px] px-3 rounded-lg border border-gray-300 text-sm text-gray-700 bg-white focus:border-[#127A3E] focus:outline-none">
                 <option value="">Semua Kondisi</option>
-                <option value="new">Baru</option>
-                <option value="used">Bekas</option>
+                <option value="baru">Baru</option>
+                <option value="bekas">Bekas</option>
             </select>
         </div>
 

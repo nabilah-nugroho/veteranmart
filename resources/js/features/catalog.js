@@ -25,14 +25,51 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const DEFAULT_PLACEHOLDER = 'https://placehold.co/400x400/e5e7eb/6b7280?text=Produk';
 
+   // Amankan teks biar ga terbaca sebagai kode/tag HTML
+    function escapeHtml(value) {
+        const amp = '&' + 'amp;';
+        const lt = '&' + 'lt;';
+        const gt = '&' + 'gt;';
+        const quot = '&' + 'quot;';
+        const apos = '&' + '#39;';
+
+        return String(value ?? '')
+            .replace(/&/g, amp)
+            .replace(/</g, lt)
+            .replace(/>/g, gt)
+            .replace(/"/g, quot)
+            .replace(/'/g, apos);
+    }
+
+    // Pastikan URL gambar aman (hanya izinkan http, https, atau path relatif '/')
+    function sanitizeImageUrl(url) {
+        const raw = String(url ?? '').trim();
+        if (!raw) return DEFAULT_PLACEHOLDER;
+
+        if (raw.startsWith('/')) {
+            return raw;
+        }
+
+        try {
+            const parsed = new URL(raw, window.location.origin);
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                return parsed.href;
+            }
+        } catch (_) {
+            // Jika format URL tidak valid, pakai gambar cadangan
+        }
+
+        return DEFAULT_PLACEHOLDER;
+    }
+
     function getProductImage(item) {
         // 1. Foto dari database
         if (Array.isArray(item.images) && item.images.length > 0) {
             const firstImg = item.images[0];
-            return firstImg.url || firstImg.image_url || firstImg;
+            return sanitizeImageUrl(firstImg.url || firstImg.image_url || firstImg);
         }
-        if (item.image_url) return item.image_url;
-        if (item.thumbnail) return item.thumbnail;
+        if (item.image_url) return sanitizeImageUrl(item.image_url);
+        if (item.thumbnail) return sanitizeImageUrl(item.thumbnail);
 
         // 2. Cocokkan kata kunci
         const nama = (item.name || item.title || '').toLowerCase();
@@ -41,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
 
         // 3. Gambar abu-abu default
-        return matched ? matched.image : DEFAULT_PLACEHOLDER;
+        return matched ? sanitizeImageUrl(matched.image) : DEFAULT_PLACEHOLDER;
     }
 
     // Status filter aktif
@@ -106,7 +143,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 showState('empty');
                 return;
             }
-
             renderProducts(products);
             renderPagination(meta);
             showState('grid');
@@ -115,7 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
             showState('error');
         }
     }
-
     // Atur tampilan aktif (loading / empty / error / grid)
     function showState(mode) {
         loadingEl?.classList.toggle('hidden', mode !== 'loading');
@@ -125,36 +160,47 @@ document.addEventListener('DOMContentLoaded', () => {
         paginationEl?.classList.toggle('hidden', mode !== 'grid');
     }
 
-    // Cetak kartu produk ke dalam grid
+   // Cetak kartu produk ke dalam grid
     function renderProducts(products) {
         gridEl.innerHTML = products.map((item) => {
-            const image = getProductImage(item);
+            const image = sanitizeImageUrl(getProductImage(item));
+            const productName = item.name || item.title || 'Nama Produk';
             const seller = item.seller?.name || item.user?.name || 'Penjual VeteranMart';
             const rating = Number(item.rating || 0).toFixed(1);
             const isOutOfStock = Number(item.stock ?? 1) === 0;
+            const safeId = encodeURIComponent(String(item.id ?? ''));
 
             return `
-                <a href="/produk/${item.id}" class="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                <a href="/produk/${safeId}" class="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
                     <div class="relative aspect-square bg-gray-100 overflow-hidden">
-                        <img src="${image}" alt="${item.name || item.title}" onerror="this.onerror=null;this.src='${DEFAULT_PLACEHOLDER}';" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">                        ${isOutOfStock ? '<span class="absolute top-2 left-2 px-2 py-1 rounded-md bg-gray-900/80 text-white text-xs font-semibold">Tidak Tersedia</span>' : ''}
+                        <img src="${escapeHtml(image)}" alt="${escapeHtml(productName)}" data-fallback-img class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        ${isOutOfStock ? '<span class="absolute top-2 left-2 px-2 py-1 rounded-md bg-gray-900/80 text-white text-xs font-semibold">Tidak Tersedia</span>' : ''}
                     </div>
                     <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2">
                         <div>
                             <h3 class="text-sm font-semibold text-gray-800 line-clamp-2 group-hover:text-[#127A3E] transition">
-                                ${item.name || item.title}
+                                ${escapeHtml(productName)}
                             </h3>
                             <p class="mt-1 text-base font-bold text-[#127A3E]">
-                                ${formatRupiah(item.price)}
+                                ${escapeHtml(formatRupiah(item.price))}
                             </p>
                         </div>
                         <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                            <span class="truncate max-w-[70%]">${seller}</span>
-                            <span class="flex items-center gap-1 font-semibold text-gray-700">★ ${rating}</span>
+                            <span class="truncate max-w-[70%]">${escapeHtml(seller)}</span>
+                            <span class="flex items-center gap-1 font-semibold text-gray-700">★ ${escapeHtml(rating)}</span>
                         </div>
                     </div>
                 </a>
             `;
         }).join('');
+
+        gridEl.querySelectorAll('img[data-fallback-img]').forEach((img) => {
+            img.addEventListener('error', () => {
+                if (img.src !== DEFAULT_PLACEHOLDER) {
+                    img.src = DEFAULT_PLACEHOLDER;
+                }
+            }, { once: true });
+        });
     }
 
     // Buat tombol pindah halaman (pagination)

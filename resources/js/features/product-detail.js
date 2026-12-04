@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ratingEl = document.getElementById('detail-rating');
     const actionBtn = document.getElementById('detail-action-btn');
 
-    // Ambil ID produk dari bagian akhir URL (misal: /katalog/12)
+    // Ambil ID produk dari bagian akhir URL (misal: /produk/12)
     const pathParts = window.location.pathname.split('/').filter(Boolean);
     const productId = pathParts[pathParts.length - 1];
 
@@ -98,11 +98,18 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderProduct(product) {
         const namaProduk = product.name || product.title || 'Nama Produk';
         const stok = Number(product.stock ?? 0);
+        const kondisi = String(product.condition || '').toLowerCase();
 
         document.title = `${namaProduk} - VeteranMart`;
         if (titleEl) titleEl.textContent = namaProduk;
         if (categoryEl) categoryEl.textContent = product.category?.name || product.category_name || 'Umum';
-        if (conditionEl) conditionEl.textContent = product.condition === 'used' || product.condition === 'Bekas' ? 'Bekas' : 'Baru';
+        if (conditionEl) {
+            if (kondisi === 'bekas' || kondisi === 'used') {
+                conditionEl.textContent = 'Bekas';
+            } else {
+                conditionEl.textContent = 'Baru';
+            }
+        }
         if (priceEl) priceEl.textContent = formatRupiah(product.price);
         if (descEl) descEl.textContent = product.description || 'Deskripsi produk belum tersedia.';
         if (sellerEl) sellerEl.textContent = product.seller?.name || product.user?.name || 'Penjual VeteranMart';
