@@ -1,0 +1,145 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const contentEl = document.getElementById('detail-content');
+    if (!contentEl) return;
+
+    // status halaman
+    const loadingEl = document.getElementById('detail-loading');
+    const errorEl = document.getElementById('detail-error');
+    const errorTitleEl = document.getElementById('detail-error-title');
+    const errorMsgEl = document.getElementById('detail-error-message');
+
+    // galeri & informasi produk
+    const mainImageEl = document.getElementById('detail-main-image');
+    const thumbnailsEl = document.getElementById('detail-thumbnails');
+    const categoryEl = document.getElementById('detail-category');
+    const conditionEl = document.getElementById('detail-condition');
+    const titleEl = document.getElementById('detail-title');
+    const priceEl = document.getElementById('detail-price');
+    const stockBadgeEl = document.getElementById('detail-stock-badge');
+    const descEl = document.getElementById('detail-description');
+    const sellerEl = document.getElementById('detail-seller');
+    const ratingEl = document.getElementById('detail-rating');
+    const actionBtn = document.getElementById('detail-action-btn');
+
+    // Ambil ID produk dari bagian akhir URL (misal: /katalog/12)
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    const productId = pathParts[pathParts.length - 1];
+
+    // Format angka ke Rupiah
+    function formatRupiah(angka) {
+        return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    // Atur tampilan aktif (loading / error / content)
+    function showState(mode) {
+        loadingEl?.classList.toggle('hidden', mode !== 'loading');
+        errorEl?.classList.toggle('hidden', mode !== 'error');
+        contentEl?.classList.toggle('hidden', mode !== 'content');
+    }
+
+    // Tampilkan pesan error (404 atau API gagal)
+    function showError(title, message) {
+        if (errorTitleEl) errorTitleEl.textContent = title;
+        if (errorMsgEl) errorMsgEl.textContent = message;
+        showState('error');
+    }
+
+    // Ambil detail produk dari API
+    async function loadProductDetail() {
+        if (!productId) {
+            showError('Produk tidak ditemukan', 'Alamat produk tidak valid.');
+            return;
+        }
+
+        showState('loading');
+
+        try {
+            const res = await fetch(`/api/products/${productId}`);
+
+            if (res.status === 404) {
+                showError('Produk tidak ditemukan', 'Produk yang kamu cari mungkin sudah dihapus atau tidak tersedia.');
+                return;
+            }
+
+            if (!res.ok) {
+                throw new Error('Gagal memuat detail produk');
+            }
+
+            const json = await res.json();
+            const product = json.data || json;
+
+            renderProduct(product);
+            showState('content');
+        } catch (err) {
+            console.error(err);
+            showError('Terjadi kesalahan', 'Gagal terhubung ke server. Silakan coba beberapa saat lagi.');
+        }
+    }
+
+    // Isi data produk ke elemen HTML
+    function renderProduct(product) {
+        const namaProduk = product.name || product.title || 'Nama Produk';
+        const stok = Number(product.stock ?? 0);
+
+        document.title = `${namaProduk} - VeteranMart`;
+        if (titleEl) titleEl.textContent = namaProduk;
+        if (categoryEl) categoryEl.textContent = product.category?.name || product.category_name || 'Umum';
+        if (conditionEl) conditionEl.textContent = product.condition === 'used' || product.condition === 'Bekas' ? 'Bekas' : 'Baru';
+        if (priceEl) priceEl.textContent = formatRupiah(product.price);
+        if (descEl) descEl.textContent = product.description || 'Deskripsi produk belum tersedia.';
+        if (sellerEl) sellerEl.textContent = product.seller?.name || product.user?.name || 'Penjual VeteranMart';
+        if (ratingEl) ratingEl.textContent = Number(product.rating || 0).toFixed(1);
+
+        // Cek status stok (jika 0 tampilkan "Tidak Tersedia")
+        if (stok <= 0) {
+            if (stockBadgeEl) {
+                stockBadgeEl.innerHTML = '<span class="px-2.5 py-1 rounded-md bg-red-50 text-red-600 font-semibold">Tidak Tersedia</span>';
+            }
+            if (actionBtn) {
+                actionBtn.disabled = true;
+                actionBtn.textContent = 'Tidak Tersedia';
+            }
+        } else {
+            if (stockBadgeEl) {
+                stockBadgeEl.innerHTML = `Stok: <span class="font-bold text-gray-800">${stok}</span>`;
+            }
+            if (actionBtn) {
+                actionBtn.disabled = false;
+                actionBtn.textContent = 'Hubungi Penjual';
+            }
+        }
+
+        // Atur galeri foto utama & thumbnail
+        const images = Array.isArray(product.images) && product.images.length > 0
+            ? product.images.map((img) => img.url || img.image_url || img)
+            : [product.image_url || product.thumbnail || 'https://placehold.co/600x600/e5e7eb/6b7280?text=Produk'];
+
+        if (mainImageEl) {
+            mainImageEl.src = images[0];
+            mainImageEl.alt = namaProduk;
+        }
+
+        if (thumbnailsEl) {
+            if (images.length <= 1) {
+                thumbnailsEl.innerHTML = '';
+            } else {
+                thumbnailsEl.innerHTML = images.map((url, idx) => `
+                    <button type="button" data-thumb-url="${url}"
+                        class="w-16 h-16 min-w-[44px] min-h-[44px] rounded-lg overflow-hidden border-2 ${idx === 0 ? 'border-[#127A3E]' : 'border-transparent'} hover:border-[#127A3E] transition shrink-0">
+                        <img src="${url}" alt="Thumbnail ${idx + 1}" class="w-full h-full object-cover">
+                    </button>
+                `).join('');
+
+                thumbnailsEl.querySelectorAll('button[data-thumb-url]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        if (mainImageEl) mainImageEl.src = btn.dataset.thumbUrl;
+                        thumbnailsEl.querySelectorAll('button').forEach((b) => b.classList.replace('border-[#127A3E]', 'border-transparent'));
+                        btn.classList.replace('border-transparent', 'border-[#127A3E]');
+                    });
+                });
+            }
+        }
+    }
+
+    loadProductDetail();
+});
