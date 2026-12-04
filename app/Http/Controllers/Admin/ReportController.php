@@ -36,6 +36,20 @@ class ReportController extends Controller
 
         return response()->json($query->latest()->paginate($perPage));
     }
+    public function show(Report $report): JsonResponse
+    {
+         $report->load([
+            'reporter:id,name,email,nim,faculty,study_program',
+            'reportedUser:id,name,email,nim,status',
+            'product:id,title,price,status,seller_id',
+            'product.seller:id,name,email',
+            'handler:id,name',
+        ]);
+        
+        return response()->json([
+            'data' => $report,
+        ]);
+}
 
     public function updateStatus(Request $request, Report $report): JsonResponse
     {

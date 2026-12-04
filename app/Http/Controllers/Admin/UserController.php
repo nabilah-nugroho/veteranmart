@@ -43,7 +43,7 @@ class UserController extends Controller
     public function updateStatus(Request $request, User $user): JsonResponse
     {
         $validated = $request->validate([
-            'status' => ['required', 'string', Rule::in(['active', 'inactive', 'suspended'])],
+            'status' => ['required', 'string', Rule::in(['pending', 'active', 'inactive', 'suspended'])],
         ]);
 
         if ($request->user()?->id === $user->id && $validated['status'] !== 'active') {

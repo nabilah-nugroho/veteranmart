@@ -25,9 +25,8 @@ class MeetingPointController extends Controller
             $query->where('is_active', filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN));
         }
 
-        return response()->json([
-            'data' => $query->latest()->get(),
-        ]);
+        $perPage = min(max((int) $request->query('per_page', 10), 1), 50);
+        return response()->json($query->latest()->paginate($perPage));
     }
 
     public function store(Request $request): JsonResponse

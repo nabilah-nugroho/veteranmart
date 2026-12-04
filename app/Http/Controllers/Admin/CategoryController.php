@@ -18,9 +18,8 @@ class CategoryController extends Controller
             $query->where('name', 'like', "%{$search}%");
         }
 
-        return response()->json([
-            'data' => $query->orderBy('name')->get(),
-        ]);
+        $perPage = min(max((int) $request->query('per_page', 10), 1), 50);
+        return response()->json($query->orderBy('name')->paginate($perPage));
     }
 
     public function store(Request $request): JsonResponse

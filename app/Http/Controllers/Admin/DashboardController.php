@@ -20,13 +20,16 @@ class DashboardController extends Controller
                 'users' => [
                     'total' => User::count(),
                     'active' => User::where('status', 'active')->count(),
+                    'pending' => User::where('status', 'pending')->count(),
                     'suspended' => User::where('status', 'suspended')->count(),
-                ],
+                    ],
                 'products' => [
                     'total' => Product::count(),
-                    'available' => Product::where('status', 'available')->count(),
-                    'sold' => Product::where('status', 'sold')->count(),
-                ],
+                    'aktif' => Product::where('status', 'aktif')->count(),
+                    'terjual' => Product::where('status', 'terjual')->count(),
+                    'disembunyikan' => Product::where('status', 'disembunyikan')->count(),
+                    ],
+                
                 'categories' => [
                     'total' => Category::count(),
                 ],

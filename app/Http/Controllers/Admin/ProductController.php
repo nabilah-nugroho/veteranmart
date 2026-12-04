@@ -42,7 +42,7 @@ class ProductController extends Controller
     public function updateStatus(Request $request, Product $product): JsonResponse
     {
         $validated = $request->validate([
-            'status' => ['required', 'string', Rule::in(['available', 'sold', 'archived'])],
+            'status' => ['required', 'string', Rule::in(['aktif', 'terjual', 'disembunyikan'])],
         ]);
 
         $product->update(['status' => $validated['status']]);
