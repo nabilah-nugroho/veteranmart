@@ -21,7 +21,7 @@ class MessageController extends Controller
             ->update(['read_at' => now()]);
 
         return MessageResource::collection(
-            $conversation->messages()->with('sender')->oldest()->paginate(50),
+            $conversation->messages()->with('sender')->latest('id')->paginate(50),
         );
     }
 

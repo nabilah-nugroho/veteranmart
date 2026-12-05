@@ -1,0 +1,63 @@
+@reference "../app.css";
+@import "../design-system.css";
+
+.chat-shell {
+  display: grid;
+  grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr);
+  min-height: min(70vh, 46rem);
+  height: calc(100dvh - 13rem);
+}
+
+.chat-sidebar,
+.chat-panel {
+  min-height: 0;
+}
+
+.chat-conversation-item[aria-current="true"] {
+  background: #effaf3;
+}
+
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-bubble {
+  color: #244536;
+  background: #f0f6f2;
+}
+
+.chat-bubble.is-own {
+  margin-left: auto;
+  color: #fff;
+  background: #127a3e;
+}
+
+.chat-message-input {
+  min-height: 44px;
+}
+
+@media (max-width: 767px) {
+  .chat-shell {
+    display: block;
+    height: calc(100dvh - 11.5rem);
+    min-height: 24rem;
+  }
+
+  .chat-sidebar,
+  .chat-panel {
+    height: 100%;
+  }
+
+  .chat-shell.is-chat-open [data-conversation-panel] {
+    display: none;
+  }
+
+  .chat-shell:not(.is-chat-open) [data-chat-panel] {
+    display: none;
+  }
+
+  .chat-messages {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}

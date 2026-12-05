@@ -18,6 +18,11 @@ class ConversationController extends Controller
         $userId = $request->user()->id;
         $conversations = Conversation::query()
             ->with(['buyer', 'seller', 'product', 'order', 'lastMessage.sender'])
+            ->withCount([
+                'messages as unread_count' => fn ($query) => $query
+                    ->where('sender_id', '!=', $userId)
+                    ->whereNull('read_at'),
+            ])
             ->where(fn ($query) => $query->where('buyer_id', $userId)->orWhere('seller_id', $userId))
             ->orderByDesc('last_message_at')
             ->orderByDesc('created_at')

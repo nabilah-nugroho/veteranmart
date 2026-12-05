@@ -68,6 +68,87 @@ class ChatApiTest extends TestCase
             ->assertJsonValidationErrors('product_id');
     }
 
+    public function test_conversation_list_includes_unread_count_and_messages_become_read_when_opened(): void
+    {
+        [$buyer, $seller, $product] = $this->conversationUsers();
+        $conversationId = $this->actingAs($buyer)
+            ->postJson('/api/conversations', ['product_id' => $product->id])
+            ->assertCreated()
+            ->json('data.id');
+
+        $this->actingAs($seller)
+            ->postJson("/api/conversations/{$conversationId}/messages", ['body' => 'Halo, barang masih ada.'])
+            ->assertCreated();
+
+        $this->actingAs($buyer)
+            ->getJson('/api/conversations')
+            ->assertOk()
+            ->assertJsonPath('data.0.unread_count', 1);
+
+        $this->actingAs($buyer)
+            ->getJson("/api/conversations/{$conversationId}/messages")
+            ->assertOk();
+
+        $this->actingAs($buyer)
+            ->getJson('/api/conversations')
+            ->assertOk()
+            ->assertJsonPath('data.0.unread_count', 0);
+    }
+
+    public function test_non_participant_cannot_list_messages_or_mark_them_read(): void
+    {
+        [$buyer, , $product] = $this->conversationUsers();
+        $outsider = User::factory()->create();
+        $conversationId = $this->actingAs($buyer)
+            ->postJson('/api/conversations', ['product_id' => $product->id])
+            ->assertCreated()
+            ->json('data.id');
+        $messageId = $this->actingAs($buyer)
+            ->postJson("/api/conversations/{$conversationId}/messages", ['body' => 'Halo'])
+            ->assertCreated()
+            ->json('data.id');
+
+        $this->actingAs($outsider)
+            ->getJson("/api/conversations/{$conversationId}/messages")
+            ->assertNotFound();
+        $this->actingAs($outsider)
+            ->patchJson("/api/messages/{$messageId}/read")
+            ->assertNotFound();
+    }
+
+    public function test_message_body_cannot_be_empty_or_whitespace(): void
+    {
+        [$buyer, , $product] = $this->conversationUsers();
+        $conversationId = $this->actingAs($buyer)
+            ->postJson('/api/conversations', ['product_id' => $product->id])
+            ->assertCreated()
+            ->json('data.id');
+
+        $this->actingAs($buyer)
+            ->postJson("/api/conversations/{$conversationId}/messages", ['body' => '   '])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('body');
+    }
+
+    public function test_participant_can_mark_received_message_as_read(): void
+    {
+        [$buyer, $seller, $product] = $this->conversationUsers();
+        $conversationId = $this->actingAs($buyer)
+            ->postJson('/api/conversations', ['product_id' => $product->id])
+            ->assertCreated()
+            ->json('data.id');
+        $messageId = $this->actingAs($buyer)
+            ->postJson("/api/conversations/{$conversationId}/messages", ['body' => 'Halo'])
+            ->assertCreated()
+            ->json('data.id');
+
+        $this->actingAs($seller)
+            ->patchJson("/api/messages/{$messageId}/read")
+            ->assertOk();
+
+        $this->assertNotNull(\App\Models\Message::findOrFail($messageId)->read_at);
+    }
+
     /** @return array{0: User, 1: User, 2: Product} */
     private function conversationUsers(): array
     {
