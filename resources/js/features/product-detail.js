@@ -129,23 +129,34 @@ document.addEventListener('DOMContentLoaded', () => {
                 stockBadgeEl.innerHTML = `Stok: <span class="font-bold text-gray-800">${stok}</span>`;
             }
             if (actionBtn) {
-                actionBtn.disabled = false;
+                actionBtn.disabled = true;
                 actionBtn.textContent = 'Hubungi Penjual';
             }
         }
-
         // Atur galeri foto utama & thumbnail
         const fallbackImg = getFallbackImage(product);
-        const images = Array.isArray(product.images) && product.images.length > 0
-            ? product.images.map((img) => img.url || img.image_url || img)
-            : [product.image_url || product.thumbnail || fallbackImg];
+        const defaultUrl = product.image_url || product.thumbnail || fallbackImg;
+
+        const images = (Array.isArray(product.images) ? product.images : [])
+            .map((img) => (typeof img === 'string'
+                ? { url: img, is_primary: false }
+                : { url: img?.url || img?.image_url || '', is_primary: img?.is_primary === true }))
+            .filter((img) => Boolean(img.url));
+
+        if (images.length === 0) {
+            images.push({ url: defaultUrl, is_primary: true });
+        }
+
+        // Prioritaskan gambar dengan is_primary === true, lalu fallback ke gambar pertama
+        const primaryIndex = images.findIndex((img) => img.is_primary === true);
+        const activeIndex = primaryIndex !== -1 ? primaryIndex : 0;
 
         if (mainImageEl) {
             mainImageEl.onerror = () => {
                 mainImageEl.onerror = null;
                 mainImageEl.src = DEFAULT_PLACEHOLDER;
             };
-            mainImageEl.src = images[0];
+            mainImageEl.src = images[activeIndex].url;
             mainImageEl.alt = namaProduk;
         }
 
@@ -153,10 +164,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (images.length <= 1) {
                 thumbnailsEl.innerHTML = '';
             } else {
-                thumbnailsEl.innerHTML = images.map((url, idx) => `
-                    <button type="button" data-thumb-url="${url}"
-                        class="w-16 h-16 min-w-[44px] min-h-[44px] rounded-lg overflow-hidden border-2 ${idx === 0 ? 'border-[#127A3E]' : 'border-transparent'} hover:border-[#127A3E] transition shrink-0">
-                        <img src="${url}" alt="Thumbnail ${idx + 1}" class="w-full h-full object-cover">
+                thumbnailsEl.innerHTML = images.map((item, idx) => `
+                    <button type="button" data-thumb-url="${item.url}"
+                        class="w-16 h-16 min-w-[44px] min-h-[44px] rounded-lg overflow-hidden border-2 ${idx === activeIndex ? 'border-[#127A3E]' : 'border-transparent'} hover:border-[#127A3E] transition shrink-0">
+                        <img src="${item.url}" alt="Thumbnail ${idx + 1}" class="w-full h-full object-cover">
                     </button>
                 `).join('');
 
