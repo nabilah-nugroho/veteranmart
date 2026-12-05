@@ -7,9 +7,20 @@ use Illuminate\Http\Request;
 
 class MeetingPointController extends Controller
 {
-    // menampilkan daftar semua titik temu
-    public function index()
+    // menampilkan daftar semua titik temu (serta mendukung respon JSON untuk API meeting point)
+    public function index(Request $request)
     {
+        if ($request->expectsJson() || $request->is('api/*')) {
+            $meetingPoints = MeetingPoint::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get();
+
+            return response()->json([
+                'data' => $meetingPoints,
+            ]);
+        }
+
         return view('admin.meeting-points.create');
     }
 

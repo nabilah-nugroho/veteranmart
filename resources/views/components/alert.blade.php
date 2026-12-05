@@ -1,10 +1,24 @@
 @props([
     'type' => 'success',
     'message' => null,
+    'id' => null,
 ])
 
-@if ($message || $slot->isNotEmpty())
-    <div {{ $attributes->merge(['class' => "vm-alert vm-alert-{$type}"]) }} role="alert">
-        {{ $message ?? $slot }}
-    </div>
-@endif
+@php
+    $variantClass = match ($type) {
+        'error', 'danger' => 'vm-alert-error',
+        default => 'vm-alert-success',
+    };
+@endphp
+
+<div
+    @if ($id) id="{{ $id }}" @endif
+    role="alert"
+    {{ $attributes->merge(['class' => "vm-alert {$variantClass}"]) }}
+>
+    @if ($message)
+        <span>{{ $message }}</span>
+    @else
+        {{ $slot }}
+    @endif
+</div>

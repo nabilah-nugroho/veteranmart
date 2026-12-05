@@ -32,6 +32,11 @@ class OrderController extends Controller
         ]);
     }
 
+    public function checkout(Request $request): JsonResponse
+    {
+        return $this->store($request);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -85,7 +90,8 @@ class OrderController extends Controller
                     ]);
                 }
 
-                if ((int) $product->stock < (int) $cartItem->quantity) {
+                $qty = (int) $cartItem->quantity;
+                if ($qty < 1 || (int) $product->stock < 1 || (int) $product->stock < $qty) {
                     throw ValidationException::withMessages([
                         'cart' => "Stok {$product->title} tidak mencukupi.",
                     ]);
@@ -94,7 +100,7 @@ class OrderController extends Controller
                 $itemsBySeller[$product->seller_id][] = [
                     'cart_item' => $cartItem,
                     'product' => $product,
-                    'quantity' => (int) $cartItem->quantity,
+                    'quantity' => $qty,
                 ];
             }
 
@@ -120,13 +126,15 @@ class OrderController extends Controller
                     $order->items()->create([
                         'product_id' => $product->id,
                         'product_title' => $product->title,
-                        'price' => $product->price,
+                        'price' => (int) $product->price,
                         'quantity' => $item['quantity'],
                     ]);
                     $product->decrement('stock', $item['quantity']);
                 }
 
-                $orders[] = $order->load(['buyer', 'seller', 'meetingPoint', 'items']);
+                $loadedOrder = $order->fresh(['buyer', 'seller', 'meetingPoint', 'items.product']);
+                $loadedOrder->total_price = (int) $loadedOrder->total_price;
+                $orders[] = $loadedOrder;
             }
 
             $cart->items()->delete();
@@ -174,11 +182,18 @@ class OrderController extends Controller
         }
 
         $nextStatus = $validated['status'];
+        $currentStatus = $order->status;
 
         if ($isBuyer && ! in_array($nextStatus, ['cancelled', 'completed'], true)) {
             return response()->json([
                 'message' => 'Buyer hanya dapat mengubah status menjadi cancelled atau completed.',
             ], 403);
+        }
+
+        if ($isBuyer && $nextStatus === 'cancelled' && $currentStatus !== 'pending') {
+            return response()->json([
+                'message' => 'Buyer hanya dapat membatalkan order saat status masih pending.',
+            ], 422);
         }
 
         if ($isSeller && $nextStatus === 'cancelled') {
@@ -187,12 +202,16 @@ class OrderController extends Controller
             ], 403);
         }
 
-        DB::transaction(function () use ($order, $nextStatus) {
-            $previousStatus = $order->status;
+        if (! $this->isValidStatusTransition($currentStatus, $nextStatus)) {
+            return response()->json([
+                'message' => "Perubahan status dari {$currentStatus} ke {$nextStatus} tidak diizinkan.",
+            ], 422);
+        }
 
+        DB::transaction(function () use ($order, $nextStatus, $currentStatus) {
             if (
                 in_array($nextStatus, ['cancelled', 'rejected'], true) &&
-                ! in_array($previousStatus, ['cancelled', 'rejected', 'completed'], true)
+                ! in_array($currentStatus, ['cancelled', 'rejected', 'completed'], true)
             ) {
                 foreach ($order->items as $item) {
                     $product = Product::lockForUpdate()->find($item->product_id);
@@ -209,6 +228,23 @@ class OrderController extends Controller
             'message' => 'Status order diperbarui.',
             'data' => $order->fresh(['buyer', 'seller', 'meetingPoint', 'items']),
         ]);
+    }
+
+    private function isValidStatusTransition(string $currentStatus, string $nextStatus): bool
+    {
+        if ($currentStatus === $nextStatus) {
+            return true;
+        }
+
+        $allowedTransitions = [
+            'pending'   => ['confirmed', 'rejected', 'cancelled'],
+            'confirmed' => ['completed'],
+            'completed' => [],
+            'cancelled' => [],
+            'rejected'  => [],
+        ];
+
+        return in_array($nextStatus, $allowedTransitions[$currentStatus] ?? [], true);
     }
 
     private function generateUniqueCode(): string

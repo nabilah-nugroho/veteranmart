@@ -21,6 +21,13 @@ class ReviewController extends Controller
             $query->where('order_id', $request->integer('order_id'));
         }
 
+        if ($request->filled('product_id')) {
+            $productId = $request->integer('product_id');
+            $query->whereHas('order.items', function ($q) use ($productId) {
+                $q->where('product_id', $productId);
+            });
+        }
+
         return response()->json([
             'data' => $query->latest()->get(),
         ]);
@@ -56,7 +63,7 @@ class ReviewController extends Controller
         if ($alreadyReviewed) {
             return response()->json([
                 'message' => 'Anda sudah memberikan review untuk order ini.',
-            ], 422);
+            ], 409);
         }
 
         $review = Review::create([
