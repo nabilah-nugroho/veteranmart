@@ -55,6 +55,12 @@ class ProductController extends Controller
 
     public function destroy(Product $product): JsonResponse
     {
+        if (\Illuminate\Support\Facades\DB::table('order_items')->where('product_id', $product->id)->exists()) {
+            return response()->json([
+                'message' => 'Produk yang sudah pernah masuk transaksi tidak dapat dihapus.',
+            ], 422);
+        }
+
         $product->delete();
 
         return response()->json([

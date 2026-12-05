@@ -181,4 +181,55 @@ class AdminManagementTest extends TestCase
         $this->actingAs($admin)->deleteJson("/api/admin/categories/{$categoryId}")->assertOk();
         $this->actingAs($admin)->deleteJson("/api/admin/meeting-points/{$mpId}")->assertOk();
     }
+    public function test_admin_cannot_delete_product_that_has_order_items(): void
+    {
+        $admin = $this->createAdmin();
+        $seller = $this->createStudent();
+        $buyer = $this->createStudent();
+        $category = Category::create(['name' => 'Elektronik']);
+
+        $product = Product::create([
+            'seller_id' => $seller->id,
+            'category_id' => $category->id,
+            'title' => 'Laptop Bekas',
+            'slug' => 'laptop-bekas',
+            'description' => 'Masih mulus',
+            'price' => 3500000,
+            'stock' => 1,
+            'condition' => 'bekas',
+            'status' => 'terjual',
+        ]);
+
+        $orderId = \Illuminate\Support\Facades\DB::table('orders')->insertGetId([
+            'code' => 'ORD-TEST-001',
+            'buyer_id' => $buyer->id,
+            'seller_id' => $seller->id,
+            'status' => 'completed',
+            'total_price' => 3500000,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $orderItemId = \Illuminate\Support\Facades\DB::table('order_items')->insertGetId([
+            'order_id' => $orderId,
+            'product_id' => $product->id,
+            'product_title' => $product->title,
+            'price' => 3500000,
+            'quantity' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->deleteJson("/api/admin/products/{$product->id}");
+
+        $response->assertStatus(422)
+            ->assertJsonFragment([
+                'message' => 'Produk yang sudah pernah masuk transaksi tidak dapat dihapus.',
+            ]);
+
+        $this->assertDatabaseHas('products', ['id' => $product->id]);
+        $this->assertDatabaseHas('orders', ['id' => $orderId]);
+        $this->assertDatabaseHas('order_items', ['id' => $orderItemId]);
+    }
 }
