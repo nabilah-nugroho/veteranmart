@@ -113,7 +113,7 @@ class AdminManagementTest extends TestCase
             'description' => 'Masih mulus',
             'price' => 120000,
             'stock' => 1,
-            'condition' => 'used',
+            'condition' => 'bekas',
             'status' => 'aktif',
         ]);
 
