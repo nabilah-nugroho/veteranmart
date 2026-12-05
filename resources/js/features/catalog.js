@@ -65,8 +65,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function getProductImage(item) {
         // 1. Foto dari database
         if (Array.isArray(item.images) && item.images.length > 0) {
-            const firstImg = item.images[0];
-            return sanitizeImageUrl(firstImg.url || firstImg.image_url || firstImg);
+            const selectedImg = item.images.find((img) => img && img.is_primary === true) || item.images[0];
+            return sanitizeImageUrl(selectedImg?.url || selectedImg?.image_url || selectedImg);
         }
         if (item.image_url) return sanitizeImageUrl(item.image_url);
         if (item.thumbnail) return sanitizeImageUrl(item.thumbnail);
