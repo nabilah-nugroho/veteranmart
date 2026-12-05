@@ -113,12 +113,15 @@
                     </div>
                 </div>
 
-                {{-- Tombol aksi utama & favorit (tinggi minimal 44px) --}}
+                {{-- Tombol aksi utama & favorit --}}
                 <div class="pt-2 flex items-center gap-3 mt-auto">
                   @auth
                         <button
                             type="button"
                             id="detail-action-btn"
+                            disabled
+                            aria-disabled="true"
+                            title="Fitur chat belum tersedia"
                             class="flex-1 min-h-[44px] px-5 rounded-xl bg-[#127A3E] text-white text-sm font-semibold hover:opacity-95 disabled:bg-gray-300 disabled:text-gray-600 disabled:cursor-not-allowed transition"
                         >
                             Hubungi Penjual
