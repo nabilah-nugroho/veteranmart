@@ -1,0 +1,8 @@
+#vmart-notification-panel {
+  max-width: calc(100vw - 1.5rem);
+  overflow-x: hidden;
+}
+
+#vmart-notification-panel [data-notif-list] button {
+  overflow-wrap: anywhere;
+}
