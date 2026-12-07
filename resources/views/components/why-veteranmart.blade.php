@@ -3,19 +3,19 @@
     [
       'title' => 'Affordable Campus Deals',
       'description' => 'Temukan perlengkapan kuliah, kebutuhan kos, dan barang pilihan mahasiswa dengan harga bersahabat tanpa biaya perantara tinggi.',
-      'image' => asset('assets/Cute_Green_Shopping_Bag_Orbit_Mascot_1_4391743d.png'),
+      'image' => asset('assets/affordable.png'),
       'alt' => 'VeteranMart Shopping Bag Mascot',
     ],
     [
       'title' => 'Trusted Student Community',
       'description' => 'Bertransaksi dengan sesama mahasiswa UPNVJ dalam lingkungan komunitas kampus.',
-      'image' => asset('assets/image_1_c02429d4.png'),
+      'image' => asset('assets/trust.png'),
       'alt' => 'VeteranMart Student Community Mascot',
     ],
     [
       'title' => 'Convenient On-Campus Meetup',
       'description' => 'Atur janji temu langsung di sekitar area kampus dengan aman, cepat, dan praktis sesuai jadwal kuliahmu.',
-      'image' => asset('assets/image_4_017ffdcf.png'),
+      'image' => asset('assets/meet.png'),
       'alt' => 'VeteranMart Thinking Mascot',
     ],
   ];
