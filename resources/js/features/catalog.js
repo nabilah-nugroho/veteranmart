@@ -1,3 +1,5 @@
+import { refreshOnReview } from './review-updates';
+
 document.addEventListener('DOMContentLoaded', () => {
     const gridEl = document.getElementById('catalog-grid');
     if (!gridEl) return;
@@ -271,5 +273,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Jalankan pertama kali saat halaman dibuka
     loadCategories();
+    refreshOnReview(loadProducts);
     loadProducts();
 });

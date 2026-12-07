@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use App\Models\Category;
+use App\Models\Product;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,6 +37,35 @@ class ReviewApiTest extends TestCase
             ->assertJsonPath('data.rating', 5);
 
         $this->assertDatabaseCount('reviews', 1);
+    }
+
+    public function test_submitted_reviews_update_the_catalog_and_only_the_products_in_the_order(): void
+    {
+        $seller = User::factory()->create();
+        $category = Category::create(['name' => 'Buku', 'slug' => 'buku']);
+        foreach (['modul', 'kamus'] as $title) {
+            $products[] = Product::create([
+                'seller_id' => $seller->id, 'category_id' => $category->id, 'title' => $title,
+                'slug' => $title, 'price' => 1000, 'stock' => 5,
+            ]);
+        }
+        [$reviewed, $other] = $products;
+        foreach ([4, 5] as $stars) {
+            $buyer = User::factory()->create();
+            $order = Order::create([
+                'code' => 'REV-'.$stars, 'buyer_id' => $buyer->id, 'seller_id' => $seller->id,
+                'status' => 'completed', 'total_price' => 1000,
+            ]);
+            $order->items()->create([
+                'product_id' => $reviewed->id, 'product_title' => $reviewed->title,
+                'price' => 1000, 'quantity' => 1,
+            ]);
+            $this->actingAs($buyer)->postJson('/api/reviews', ['order_id' => $order->id, 'rating' => $stars])
+                ->assertCreated();
+        }
+        $this->getJson('/api/products?search=modul')->assertOk()->assertJsonPath('data.0.rating', 4.5);
+        $this->getJson('/api/products/'.$reviewed->id)->assertOk()->assertJsonPath('data.rating', 4.5);
+        $this->getJson('/api/products/'.$other->id)->assertOk()->assertJsonPath('data.rating', null);
     }
 
     public function test_review_rejects_rating_outside_one_to_five_and_incomplete_order(): void

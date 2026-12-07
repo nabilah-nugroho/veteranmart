@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -36,6 +37,15 @@ class Product extends Model
     public function seller(): BelongsTo
     {
         return $this->belongsTo(User::class, 'seller_id');
+    }
+
+    public function scopeWithReviewRating(Builder $query): Builder
+    {
+        return $query->addSelect([
+            'rating' => Review::query()->selectRaw('AVG(rating)')
+                ->whereIn('order_id', OrderItem::query()->select('order_id')
+                    ->whereColumn('order_items.product_id', 'products.id')),
+        ]);
     }
 
     public function category(): BelongsTo

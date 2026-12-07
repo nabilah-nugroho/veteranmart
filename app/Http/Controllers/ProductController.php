@@ -32,6 +32,7 @@ class ProductController extends Controller
         ]);
 
         $products = Product::query()
+            ->withReviewRating()
             ->where('status', 'aktif')
             ->with(['category', 'seller', 'images'])
             ->when($filters['search'] ?? null, function ($query, string $search): void {
@@ -58,7 +59,8 @@ class ProductController extends Controller
     {
         abort_unless($product->status === 'aktif', 404);
 
-        return new ProductResource($product->load(['category', 'seller', 'images']));
+        return new ProductResource(Product::withReviewRating()
+            ->with(['category', 'seller', 'images'])->findOrFail($product->id));
     }
 
     public function myIndex()

@@ -706,6 +706,11 @@ async function initOrderShowPage(rootEl) {
               comment: commentVal,
             }),
           });
+          if ('BroadcastChannel' in window) {
+            const channel = new BroadcastChannel('veteranmart-reviews');
+            channel.postMessage('created');
+            channel.close();
+          }
           reviewFormEl.reset();
           showAlert(alertEl, 'Review berhasil dikirim.', 'success');
           await initOrderShowPage(rootEl);

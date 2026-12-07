@@ -17,6 +17,7 @@ class ProductResource extends JsonResource
             'slug' => $this->slug,
             'description' => $this->description,
             'price' => $this->price,
+            'rating' => $this->whenHas('rating', fn ($rating) => $rating === null ? null : round((float) $rating, 1)),
             'stock' => $this->stock,
             'condition' => $this->condition,
             'status' => $this->status,

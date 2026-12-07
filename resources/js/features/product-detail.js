@@ -1,3 +1,5 @@
+import { refreshOnReview } from './review-updates';
+
 document.addEventListener('DOMContentLoaded', () => {
     const contentEl = document.getElementById('detail-content');
     if (!contentEl) return;
@@ -183,5 +185,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    refreshOnReview(loadProductDetail);
     loadProductDetail();
 });
