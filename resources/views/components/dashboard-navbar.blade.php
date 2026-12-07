@@ -1,13 +1,13 @@
 @php
     $links = [
-        ['label' => 'Dashboard', 'path' => '/dashboard', 'pattern' => 'dashboard'],
-        ['label' => 'Katalog', 'path' => '/products', 'pattern' => 'products*'],
-        ['label' => 'Produk Saya', 'path' => '/my-products', 'pattern' => 'my-products*'],
-        ['label' => 'Favorit', 'path' => '/favorites', 'pattern' => 'favorites*'],
-        ['label' => 'Keranjang', 'path' => '/cart', 'pattern' => 'cart*'],
-        ['label' => 'Pesanan', 'path' => '/orders', 'pattern' => 'orders*'],
-        ['label' => 'Chat', 'path' => '/chat', 'pattern' => 'chat*'],
-        ['label' => 'Profil', 'path' => '/profile', 'pattern' => 'profile*'],
+        ['label' => 'Dashboard', 'route' => 'dashboard', 'pattern' => 'dashboard'],
+        ['label' => 'Katalog', 'route' => 'products.index', 'pattern' => 'produk*'],
+        ['label' => 'Produk Saya', 'route' => 'seller.products.index', 'pattern' => 'seller/products*'],
+        ['label' => 'Favorit', 'route' => 'favorites.index', 'pattern' => 'favorites*'],
+        ['label' => 'Keranjang', 'route' => 'cart.index', 'pattern' => 'cart*'],
+        ['label' => 'Pesanan', 'route' => 'orders.index', 'pattern' => 'orders*'],
+        ['label' => 'Chat', 'route' => 'chat.index', 'pattern' => 'chat*'],
+        ['label' => 'Profil', 'route' => 'profile.show', 'pattern' => 'profile*'],
     ];
     $currentUser = auth()->user();
 @endphp
@@ -19,7 +19,7 @@
         <nav aria-label="Navigasi dashboard" class="hidden items-center gap-1 lg:flex">
             @foreach ($links as $link)
                 <a
-                    href="{{ url($link['path']) }}"
+                    href="{{ route($link['route']) }}"
                     @class([
                         'rounded-lg px-3 py-2 text-sm font-semibold transition',
                         'bg-[#EFFAF3] text-[#08733F]' => request()->is($link['pattern']),
@@ -77,7 +77,7 @@
         <nav aria-label="Navigasi mobile dashboard" class="grid gap-1">
             @foreach ($links as $link)
                 <a
-                    href="{{ url($link['path']) }}"
+                    href="{{ route($link['route']) }}"
                     data-mobile-menu-link
                     @class([
                         'rounded-lg px-3 py-2.5 text-sm font-semibold',
