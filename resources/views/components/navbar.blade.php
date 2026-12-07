@@ -44,7 +44,7 @@
         <div class="flex items-center gap-3 shrink-0">
 
           <x-button
-            href="{{ route('login') }}"
+            href="{{ route('register') }}"
             variant="primary-pill"
             class="hidden md:inline-flex px-9 py-2.5 whitespace-nowrap shrink-0"
           >
@@ -94,7 +94,7 @@
         </nav>
 
         <x-button
-          href="{{ route('login') }}"
+          href="{{ route('register') }}"
           variant="primary-pill"
           class="w-full py-2.5 px-6"
         >

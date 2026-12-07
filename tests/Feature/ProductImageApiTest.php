@@ -111,6 +111,13 @@ class ProductImageApiTest extends TestCase
         $response->assertStatus(200);
         $this->assertDatabaseHas('product_images', ['product_id' => $product->id, 'is_primary' => 1]);
 
+        $second = $product->images()->orderBy('id')->skip(1)->firstOrFail();
+        $primaryUrl = route('seller.products.images.primary', [$product, $second]);
+        $this->actingAs(User::factory()->create())->patchJson($primaryUrl)->assertForbidden();
+        $this->actingAs($seller)->patchJson($primaryUrl)->assertNoContent();
+        $this->getJson(route('seller.products.images.index', $product))->assertOk()->assertJsonCount(2, 'data');
+        $this->assertEquals($second->id, $product->images()->where('is_primary', true)->sole()->id);
+
         // Test Hapus Gambar & Pembersihan Storage
         $imageRecord = $product->images()->first();
         $response = $this->actingAs($seller)->deleteJson(route('seller.products.images.destroy', [$product->id, $imageRecord->id]));

@@ -74,5 +74,5 @@
 @endsection
 
 @push('scripts')
-    @vite('resources/js/features/chat.js')
+    @vite(['resources/css/features/chat.css', 'resources/js/features/chat.js'])
 @endpush

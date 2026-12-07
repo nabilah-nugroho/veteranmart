@@ -1,7 +1,12 @@
 @props(['product' => null, 'categories' => []])
 
-<form id="product-form" class="product-form" data-product-id="{{ $product?->id }}">
+<form method="POST" enctype="multipart/form-data"
+      action="{{ $product ? route('seller.products.update', $product) : route('seller.products.store') }}"
+      id="product-form" class="product-form" data-product-id="{{ $product?->id }}">
     @csrf
+    @if ($product)
+        @method('PUT')
+    @endif
     <div class="form-grid">
         <div class="form-group">
             <label for="title">Judul Produk</label>
@@ -17,24 +22,25 @@
 
         <div class="form-group">
             <label for="price">Harga (Rp)</label>
-            <x-input type="number" id="price" name="price" min="0" :value="$product?->price" required />
+            <x-input type="number" id="price" name="price" min="1" :value="$product?->price" required />
             <x-form-error name="price" />
         </div>
 
         <div class="form-group">
             <label for="stock">Stok</label>
-            <x-input type="number" id="stock" name="stock" min="0" :value="$product?->stock" required />
+            <x-input type="number" name="stock" min="0" step="1" :value="$product?->stock ?? 1" aria-describedby="stock-hint" required />
+            <p id="stock-hint" class="text-sm text-gray-600">Isi jumlah yang tersedia. Stok 0 berarti produk habis.</p>
             <x-form-error name="stock" />
         </div>
 
         <div class="form-group">
             <label for="condition">Kondisi</label>
-            <x-select 
-                id="condition" 
-                name="condition" 
-                :options="['new' => 'Baru', 'used' => 'Bekas']" 
-                :selected="$product?->condition ?? 'new'" 
-                required 
+            <x-select
+                id="condition"
+                name="condition"
+                :options="['baru' => 'Baru', 'bekas' => 'Bekas']"
+                :selected="$product?->condition ?? 'bekas'"
+                required
             />
             <x-form-error name="condition" />
         </div>

@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Detail Produk - VeteranMart</title>
-    @vite(['resources/css/app.css','resources/css/features/catalog.css','resources/js/app.js', 'resources/js/features/product-detail.js'])
+    @vite(['resources/css/app.css','resources/css/features/catalog.css','resources/js/app.js', 'resources/js/features/product-detail.js', 'resources/js/features/transactions.js'])
 </head>
 <body class="bg-gray-50 text-gray-800 overflow-x-hidden">
     @auth
@@ -115,39 +116,12 @@
 
                 {{-- Tombol aksi utama & favorit --}}
                 <div class="pt-2 flex items-center gap-3 mt-auto">
-                  @auth
-                        <button
-                            type="button"
-                            id="detail-action-btn"
-                            disabled
-                            aria-disabled="true"
-                            title="Fitur chat belum tersedia"
-                            class="flex-1 min-h-[44px] px-5 rounded-xl bg-[#127A3E] text-white text-sm font-semibold hover:opacity-95 disabled:bg-gray-300 disabled:text-gray-600 disabled:cursor-not-allowed transition"
-                        >
-                            Hubungi Penjual
-                        </button>
-                    @else
-                        <a
-                            href="{{ route('login') }}"
-                            id="detail-action-btn"
-                            class="flex-1 min-h-[44px] px-5 rounded-xl bg-[#127A3E] text-white text-sm font-semibold hover:opacity-95 inline-flex items-center justify-center transition"
-                        >
-                            Hubungi Penjual
-                        </a>
+                  <span id="detail-chat"><x-chat.start-button :product-id="$productId" /></span>
+                    @auth
+                        <x-favorite-button :product-id="$productId" :is-favorite="auth()->user()->favorites()->whereKey($productId)->exists()" />
+                        <button type="button" id="detail-cart" data-user="{{ auth()->id() }}" class="vm-btn vm-btn-primary">Tambah ke Keranjang</button>
                     @endauth
-
-                    <button
-                        type="button"
-                        id="detail-favorite-btn"
-                        disabled
-                        title="Fitur favorit belum tersedia"
-                        aria-label="Simpan ke favorit"
-                        class="min-w-[44px] min-h-[44px] rounded-xl border border-gray-300 bg-gray text-gray-600 cursor-not-allowed opacity-70 flex items-center justify-center"
-                    >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                        </svg>
-                    </button>
+                    <span id="detail-feedback" role="status"></span>
                 </div>
             </div>
         </div>

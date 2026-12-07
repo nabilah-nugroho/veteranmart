@@ -222,7 +222,7 @@ class ProfileAccountTest extends TestCase
         $this->actingAs($seller)->get('/profile/edit')->assertOk();
     }
 
-    public function test_admin_does_not_see_sell_product_actions_on_dashboard(): void
+    public function test_admin_is_redirected_from_user_dashboard_to_admin_panel(): void
     {
         $admin = User::factory()->create([
             'name' => 'Admin VeteranMart',
@@ -232,8 +232,6 @@ class ProfileAccountTest extends TestCase
 
         $this->actingAs($admin)
             ->get('/dashboard')
-            ->assertOk()
-            ->assertDontSee('+ Jual Produk')
-            ->assertDontSee('Lihat produk saya');
+            ->assertRedirect(route('admin.dashboard'));
     }
 }

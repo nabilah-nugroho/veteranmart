@@ -7,13 +7,11 @@
         </span>
     </a>
 
-    <div class="relative">
-        <a href="{{ url('/') }}" title="Kembali ke Marketplace"
-           class="inline-flex items-center gap-2 rounded-full bg-gray-100 hover:bg-gray-200/80 px-3.5 py-1.5 text-xs font-bold text-gray-800 transition-colors">
-            <span>{{ auth()->user()?->name ?? 'Admin' }}</span>
-            <svg class="w-3.5 h-3.5 text-[#127A3E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-        </a>
+    <div class="flex items-center gap-3">
+        <span class="text-sm font-semibold">{{ auth()->user()?->name }}</span>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <x-button type="submit" variant="secondary">Keluar</x-button>
+        </form>
     </div>
 </header>

@@ -246,7 +246,7 @@ class OrderReviewReportTest extends TestCase
             'order_id' => $orderId,
             'rating' => 4,
             'comment' => 'Review ulang',
-        ])->assertStatus(422);
+        ])->assertConflict();
 
         $this->assertEquals(1, Review::where('order_id', $orderId)->count());
     }
