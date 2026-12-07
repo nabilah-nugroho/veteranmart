@@ -13,8 +13,8 @@
     $recentOrders = $recentOrders ?? [];
 
     $isAdmin = ($user->role ?? 'user') === 'admin';
-    $catalogUrl = \Illuminate\Support\Facades\Route::has('products.index')
-        ? route('products.index')
+    $catalogUrl = \Illuminate\Support\Facades\Route::has('catalog.index')
+        ? route('catalog.index')
         : url('/produk');
     $createProductUrl = \Illuminate\Support\Facades\Route::has('products.create')
         ? route('products.create')

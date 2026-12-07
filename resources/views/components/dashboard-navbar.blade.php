@@ -1,7 +1,7 @@
 @php
     $links = [
         ['label' => 'Dashboard', 'route' => 'dashboard', 'pattern' => 'dashboard'],
-        ['label' => 'Katalog', 'route' => 'products.index', 'pattern' => 'produk*'],
+        ['label' => 'Katalog', 'route' => 'catalog.index', 'pattern' => 'produk*'],
         ['label' => 'Produk Saya', 'route' => 'seller.products.index', 'pattern' => 'seller/products*'],
         ['label' => 'Favorit', 'route' => 'favorites.index', 'pattern' => 'favorites*'],
         ['label' => 'Keranjang', 'route' => 'cart.index', 'pattern' => 'cart*'],

@@ -3,12 +3,55 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Http\Resources\ProductResource;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Request;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class ProductController extends Controller
 {
     use AuthorizesRequests;
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'condition' => ['nullable', 'in:baru,bekas'],
+            'sort' => ['nullable', 'in:latest,price_asc,price_desc'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        $products = Product::query()
+            ->where('status', 'aktif')
+            ->with(['category', 'seller', 'images'])
+            ->when($filters['search'] ?? null, function ($query, string $search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('title', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->when($filters['category_id'] ?? null, fn ($query, int $categoryId) => $query->where('category_id', $categoryId))
+            ->when($filters['condition'] ?? null, fn ($query, string $condition) => $query->where('condition', $condition))
+            ->when(
+                ($filters['sort'] ?? 'latest') === 'price_asc',
+                fn ($query) => $query->orderBy('price')->orderByDesc('id'),
+                fn ($query) => ($filters['sort'] ?? 'latest') === 'price_desc'
+                    ? $query->orderByDesc('price')->orderByDesc('id')
+                    : $query->orderByDesc('created_at')->orderByDesc('id'),
+            )
+            ->paginate($filters['per_page'] ?? 12);
+
+        return ProductResource::collection($products);
+    }
+
+    public function show(Product $product): ProductResource
+    {
+        abort_unless($product->status === 'aktif', 404);
+
+        return new ProductResource($product->load(['category', 'seller', 'images']));
+    }
 
     public function myIndex()
     {

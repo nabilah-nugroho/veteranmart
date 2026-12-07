@@ -38,7 +38,7 @@
         title="Belum ada produk favorit"
         description="Tambahkan produk ke favorit agar mudah ditemukan kembali."
     >
-        <a href="{{ route('products.index') }}" class="vm-btn vm-btn-primary">Jelajahi Produk</a>
+        <a href="{{ route('catalog.index') }}" class="vm-btn vm-btn-primary">Jelajahi Produk</a>
     </x-empty-state>
 </div>
 @endsection

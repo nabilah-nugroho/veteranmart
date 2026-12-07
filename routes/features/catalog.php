@@ -9,4 +9,4 @@ Route::get('/produk/{id}', function ($id) {
         'id' => $id,
         'productId' => $id,
     ]);
-})->name('products.show');
+})->name('catalog.show');

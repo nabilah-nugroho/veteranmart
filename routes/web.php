@@ -44,7 +44,7 @@ Route::post('/email/verification-notification', function (Request $request) {
 })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
 Route::view('/dashboard', 'dashboard')->middleware(['auth', 'verified'])->name('dashboard');
-Route::view('/produk', 'products.index')->name('products.index');
+Route::view('/produk', 'products.index')->name('catalog.index');
 
 Route::middleware(['auth', 'verified', 'admin'])
     ->prefix('admin')

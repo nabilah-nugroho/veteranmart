@@ -55,7 +55,7 @@
         title="Belum ada order"
         description="Order yang Anda buat atau terima akan muncul di halaman ini."
     >
-        <a href="{{ route('products.index') }}" class="vm-btn vm-btn-primary">Lihat Produk</a>
+        <a href="{{ route('catalog.index') }}" class="vm-btn vm-btn-primary">Lihat Produk</a>
     </x-empty-state>
 </div>
 @endsection

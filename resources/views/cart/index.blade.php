@@ -44,7 +44,7 @@
         title="Keranjang masih kosong"
         description="Pilih produk terlebih dahulu sebelum melakukan checkout."
     >
-        <a href="{{ route('products.index') }}" class="vm-btn vm-btn-primary">Mulai Belanja</a>
+        <a href="{{ route('catalog.index') }}" class="vm-btn vm-btn-primary">Mulai Belanja</a>
     </x-empty-state>
 </div>
 @endsection

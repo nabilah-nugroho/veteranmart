@@ -8,8 +8,8 @@
         ? route('products.mine')
         : (\Illuminate\Support\Facades\Route::has('seller.products.index')
             ? route('seller.products.index')
-            : (\Illuminate\Support\Facades\Route::has('products.index')
-                ? route('products.index')
+            : (\Illuminate\Support\Facades\Route::has('catalog.index')
+                ? route('catalog.index')
                 : url('/produk')));
 @endphp
 
