@@ -54,7 +54,7 @@
                 <div class="aspect-square rounded-xl bg-gray-100 overflow-hidden border border-gray-200">
                     <img
                         id="detail-main-image"
-                        src="https://placehold.co/600x600/e5e7eb/6b7280?text=Produk"
+                        src="/assets/no%20image.png"
                         alt="Foto Utama Produk"
                         class="w-full h-full object-cover"
                     >

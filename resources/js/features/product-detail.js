@@ -25,23 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pathParts = window.location.pathname.split('/').filter(Boolean);
     const productId = pathParts[pathParts.length - 1];
 
-    // Gambar cadangan berdasarkan kata kunci produk
-    const KEYWORD_IMAGES = [
-        { keywords: ['laptop', 'notebook', 'macbook'], image: '/images/products/produk-1.jpg' },
-        { keywords: ['kemeja', 'baju', 'kaos', 'jaket', 'almamater'], image: '/images/products/produk-2.jpg' },
-        { keywords: ['kalkulator'], image: '/images/products/produk-3.jpg' },
-        { keywords: ['buku', 'modul', 'novel', 'komik'], image: '/images/products/produk-4.jpg' },
-    ];
-
-    const DEFAULT_PLACEHOLDER = 'https://placehold.co/600x600/e5e7eb/6b7280?text=Produk';
-
-    function getFallbackImage(product) {
-        const nama = (product.name || product.title || '').toLowerCase();
-        const matched = KEYWORD_IMAGES.find((entry) =>
-            entry.keywords.some((kw) => nama.includes(kw))
-        );
-        return matched ? matched.image : DEFAULT_PLACEHOLDER;
-    }
+    const DEFAULT_PLACEHOLDER = '/assets/no%20image.png';
 
     // Format angka ke Rupiah
     function formatRupiah(angka) {
@@ -152,8 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         }
         // Atur galeri foto utama & thumbnail
-        const fallbackImg = getFallbackImage(product);
-        const defaultUrl = product.image_url || product.thumbnail || fallbackImg;
+        const defaultUrl = product.image_url || product.thumbnail || DEFAULT_PLACEHOLDER;
 
         const images = (Array.isArray(product.images) ? product.images : [])
             .map((img) => (typeof img === 'string'

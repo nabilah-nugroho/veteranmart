@@ -15,15 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortSelect = document.querySelector('[data-filter-sort]');
     const resetBtn = document.querySelector('[data-reset-filter]');
 
-    // Gambar contoh berdasarkan kata kunci produk
-    const KEYWORD_IMAGES = [
-        { keywords: ['laptop', 'notebook', 'macbook'], image: '/images/products/produk-1.jpg' },
-        { keywords: ['kemeja', 'baju', 'kaos', 'jaket', 'almamater'], image: '/images/products/produk-2.jpg' },
-        { keywords: ['kalkulator'], image: '/images/products/produk-3.jpg' },
-        { keywords: ['buku', 'modul', 'novel', 'komik'], image: '/images/products/produk-4.jpg' },
-    ];
-
-    const DEFAULT_PLACEHOLDER = 'https://placehold.co/400x400/e5e7eb/6b7280?text=Produk';
+    const DEFAULT_PLACEHOLDER = '/assets/no%20image.png';
 
    // Amankan teks biar ga terbaca sebagai kode/tag HTML
     function escapeHtml(value) {
@@ -63,7 +55,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function getProductImage(item) {
-        // 1. Foto dari database
         if (Array.isArray(item.images) && item.images.length > 0) {
             const selectedImg = item.images.find((img) => img && img.is_primary === true) || item.images[0];
             return sanitizeImageUrl(selectedImg?.url || selectedImg?.image_url || selectedImg);
@@ -71,14 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (item.image_url) return sanitizeImageUrl(item.image_url);
         if (item.thumbnail) return sanitizeImageUrl(item.thumbnail);
 
-        // 2. Cocokkan kata kunci
-        const nama = (item.name || item.title || '').toLowerCase();
-        const matched = KEYWORD_IMAGES.find((entry) =>
-            entry.keywords.some((kw) => nama.includes(kw))
-        );
-
-        // 3. Gambar abu-abu default
-        return matched ? sanitizeImageUrl(matched.image) : DEFAULT_PLACEHOLDER;
+        return DEFAULT_PLACEHOLDER;
     }
 
     // Status filter aktif
@@ -196,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         gridEl.querySelectorAll('img[data-fallback-img]').forEach((img) => {
             img.addEventListener('error', () => {
-                if (img.src !== DEFAULT_PLACEHOLDER) {
+                if (img.getAttribute('src') !== DEFAULT_PLACEHOLDER) {
                     img.src = DEFAULT_PLACEHOLDER;
                 }
             }, { once: true });

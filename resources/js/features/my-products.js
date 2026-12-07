@@ -80,7 +80,7 @@ async function initProductList(page = 1) {
 
         grid.innerHTML = products.map(p => `
             <article class="product-card">
-                <img src="${escapeHtml((p.images?.find(img => img.is_primary) || p.images?.[0])?.url || '/images/products/produk-1.jpg')}" alt="${escapeHtml(p.title)}">
+                <img src="${escapeHtml((p.images?.find(img => img.is_primary) || p.images?.[0])?.url || '/assets/no%20image.png')}" alt="${escapeHtml(p.title)}">
                 <div class="product-card-body">
                     <h3>${escapeHtml(p.title)}</h3>
                     <p>Rp ${Number(p.price).toLocaleString('id-ID')} • Stok: ${p.stock}</p>
