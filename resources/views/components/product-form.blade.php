@@ -28,7 +28,8 @@
 
         <div class="form-group">
             <label for="stock">Stok</label>
-            <x-input type="number" id="stock" name="stock" min="0" :value="$product?->stock" required />
+            <x-input type="number" name="stock" min="0" step="1" :value="$product?->stock ?? 1" aria-describedby="stock-hint" required />
+            <p id="stock-hint" class="text-sm text-gray-600">Isi jumlah yang tersedia. Stok 0 berarti produk habis.</p>
             <x-form-error name="stock" />
         </div>
 

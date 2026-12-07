@@ -13,7 +13,7 @@ class ProductImageController extends Controller
     {
         \Illuminate\Support\Facades\Gate::authorize('update', $product);
         return response()->json(['data' => $product->images->map(fn ($image) => [
-            'id' => $image->id, 'url' => Storage::disk('public')->url($image->path),
+            'id' => $image->id, 'url' => asset('storage/'.$image->path),
             'is_primary' => (bool) $image->is_primary,
         ])]);
     }

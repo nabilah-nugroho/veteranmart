@@ -7,6 +7,8 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProductApiTest extends TestCase
@@ -40,6 +42,27 @@ class ProductApiTest extends TestCase
             ->getJson('/api/products')
             ->assertOk()
             ->assertJsonCount(1, 'data');
+    }
+
+    public function test_saving_a_product_with_a_photo_keeps_the_submitted_stock(): void
+    {
+        Storage::fake('public');
+        $seller = User::factory()->create();
+        $category = Category::create(['name' => 'Buku']);
+        $response = $this->actingAs($seller)->withHeader('Accept', 'application/json')
+            ->post('/api/products', [
+                'category_id' => $category->id,
+                'title' => 'Buku dengan foto',
+                'price' => '20000',
+                'stock' => '7',
+                'images' => [UploadedFile::fake()->image('buku.png')],
+            ]);
+
+        $response->assertCreated()->assertJsonPath('data.stock', 7);
+        Storage::disk('public')->assertExists($response->json('data.images.0.path'));
+        $this->getJson('/api/my-products')->assertOk()
+            ->assertJsonPath('data.0.stock', 7)
+            ->assertJsonPath('data.0.images.0.url', $response->json('data.images.0.url'));
     }
 
     public function test_user_can_view_product_detail(): void
