@@ -13,5 +13,5 @@
             class="sr-only"
         >
     </label>
-    <x-form-error name="images" id="image-upload-error" />
+    <p id="image-upload-error" role="alert"></p>
 </div>

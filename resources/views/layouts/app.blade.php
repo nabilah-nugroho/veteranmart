@@ -18,10 +18,15 @@
       rel="stylesheet"
     />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
   </head>
   <body class="bg-white text-[#1F2937] antialiased selection:bg-[#127A3E] selection:text-white">
     <div class="min-h-screen flex flex-col">
-      <x-navbar />
+      @auth
+        <x-dashboard-navbar />
+      @else
+        <x-navbar />
+      @endauth
 
       <main class="flex-1">
         @yield('content')

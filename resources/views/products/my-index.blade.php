@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Produk Saya</title>
-    @vite(['resources/css/features/my-products.css', 'resources/js/features/my-products.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/css/features/transactions.css', 'resources/css/features/my-products.css', 'resources/js/features/my-products.js'])
 </head>
 <body>
     <x-dashboard-navbar />
@@ -21,6 +21,7 @@
         <x-empty-state id="products-empty" class="hidden" title="Belum ada produk" message="Mulai tambahkan produk pertamamu sekarang." />
 
         <section id="my-products-grid" class="products-grid" aria-label="Daftar Produk"></section>
+        <nav id="seller-pagination" aria-label="Halaman produk"></nav>
     </main>
 
     <x-confirmation-modal 

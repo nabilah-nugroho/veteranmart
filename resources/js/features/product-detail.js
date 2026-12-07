@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const descEl = document.getElementById('detail-description');
     const sellerEl = document.getElementById('detail-seller');
     const ratingEl = document.getElementById('detail-rating');
-    const actionBtn = document.getElementById('detail-action-btn');
+    const cartButton = document.getElementById('detail-cart');
 
     // Ambil ID produk dari bagian akhir URL (misal: /produk/12)
     const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -120,18 +120,36 @@ document.addEventListener('DOMContentLoaded', () => {
             if (stockBadgeEl) {
                 stockBadgeEl.innerHTML = '<span class="px-2.5 py-1 rounded-md bg-red-50 text-red-600 font-semibold">Tidak Tersedia</span>';
             }
-            if (actionBtn) {
-                actionBtn.disabled = true;
-                actionBtn.textContent = 'Tidak Tersedia';
-            }
         } else {
             if (stockBadgeEl) {
                 stockBadgeEl.innerHTML = `Stok: <span class="font-bold text-gray-800">${stok}</span>`;
             }
-            if (actionBtn) {
-                actionBtn.disabled = true;
-                actionBtn.textContent = 'Hubungi Penjual';
-            }
+        }
+        if (cartButton) {
+            const ownProduct = Number(cartButton.dataset.user) === Number(product.seller_id);
+            cartButton.hidden = ownProduct;
+            document.getElementById('detail-chat').hidden = ownProduct;
+            cartButton.disabled = stok <= 0 || ownProduct;
+            cartButton.onclick = async () => {
+                const feedback = document.getElementById('detail-feedback');
+                cartButton.disabled = true;
+                try {
+                    const response = await fetch('/api/cart/items', {
+                        method: 'POST',
+                        headers: {
+                            Accept: 'application/json', 'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        },
+                        body: JSON.stringify({ product_id: product.id, quantity: 1 }),
+                    });
+                    if (!response.ok) throw new Error((await response.json()).message);
+                    feedback.textContent = 'Produk ditambahkan ke keranjang.';
+                } catch (error) {
+                    feedback.textContent = error.message || 'Gagal menambahkan produk.';
+                } finally {
+                    cartButton.disabled = false;
+                }
+            };
         }
         // Atur galeri foto utama & thumbnail
         const fallbackImg = getFallbackImage(product);

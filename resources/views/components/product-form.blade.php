@@ -1,7 +1,12 @@
 @props(['product' => null, 'categories' => []])
 
-<form id="product-form" class="product-form" data-product-id="{{ $product?->id }}">
+<form method="POST" enctype="multipart/form-data"
+      action="{{ $product ? route('seller.products.update', $product) : route('seller.products.store') }}"
+      id="product-form" class="product-form" data-product-id="{{ $product?->id }}">
     @csrf
+    @if ($product)
+        @method('PUT')
+    @endif
     <div class="form-grid">
         <div class="form-group">
             <label for="title">Judul Produk</label>
@@ -17,7 +22,7 @@
 
         <div class="form-group">
             <label for="price">Harga (Rp)</label>
-            <x-input type="number" id="price" name="price" min="0" :value="$product?->price" required />
+            <x-input type="number" id="price" name="price" min="1" :value="$product?->price" required />
             <x-form-error name="price" />
         </div>
 
@@ -29,12 +34,12 @@
 
         <div class="form-group">
             <label for="condition">Kondisi</label>
-            <x-select 
-                id="condition" 
-                name="condition" 
-                :options="['new' => 'Baru', 'used' => 'Bekas']" 
-                :selected="$product?->condition ?? 'new'" 
-                required 
+            <x-select
+                id="condition"
+                name="condition"
+                :options="['baru' => 'Baru', 'bekas' => 'Bekas']"
+                :selected="$product?->condition ?? 'bekas'"
+                required
             />
             <x-form-error name="condition" />
         </div>

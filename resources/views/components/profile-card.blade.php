@@ -4,13 +4,7 @@
 
 @php
     $isAdmin = ($user->role ?? 'user') === 'admin';
-    $myProductsUrl = \Illuminate\Support\Facades\Route::has('products.mine')
-        ? route('products.mine')
-        : (\Illuminate\Support\Facades\Route::has('seller.products.index')
-            ? route('seller.products.index')
-            : (\Illuminate\Support\Facades\Route::has('catalog.index')
-                ? route('catalog.index')
-                : url('/produk')));
+    $myProductsUrl = route('seller.products.index');
 @endphp
 
 <section class="rounded-2xl border border-[#DEE2E6] bg-white p-5 sm:p-6 shadow-xs">

@@ -147,7 +147,7 @@ async function initFavoritesPage() {
 
     gridEl.innerHTML = items
       .map((fav) => {
-        const product = fav.product || {};
+        const product = fav.product || fav;
         const productId = fav.product_id ?? product.id;
         const title = escapeHtml(product.title || `Produk #${productId}`);
         const price = formatRupiah(product.price || 0);
@@ -181,7 +181,7 @@ async function initFavoritesPage() {
       })
       .join('');
 
-    gridEl.addEventListener('click', async (event) => {
+    gridEl.onclick = async (event) => {
       const removeBtn = event.target.closest('[data-remove-favorite]');
       if (removeBtn) {
         const productId = Number(removeBtn.getAttribute('data-remove-favorite'));
@@ -212,7 +212,7 @@ async function initFavoritesPage() {
           addCartBtn.disabled = false;
         }
       }
-    });
+    };
   } catch (err) {
     setVisible(loadingEl, false);
     showAlert(alertEl, err.message, 'error');

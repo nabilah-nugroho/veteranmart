@@ -16,7 +16,7 @@
         <button type="button" class="vm-btn vm-btn-secondary" data-modal-close="{{ $id }}">
             {{ $cancelText }}
         </button>
-        <button type="button" id="{{ $confirmId }}" class="vm-btn vm-btn-primary">
+        <button type="button" id="{{ $confirmId }}" data-confirm class="vm-btn vm-btn-primary">
             {{ $confirmText }}
         </button>
     </x-slot:footer>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\MeetingPointController;
 use App\Http\Controllers\MessageController;
@@ -18,9 +19,9 @@ Route::middleware('throttle:api')->group(function (): void {
 });
 
 Route::middleware(['web', 'throttle:api', 'auth', 'verified'])->group(function (): void {
-    Route::get('/favorites', [CartController::class, 'favorites'])->name('favorites.index');
-    Route::post('/favorites', [CartController::class, 'storeFavorite'])->name('favorites.store');
-    Route::delete('/favorites/{productId}', [CartController::class, 'destroyFavorite'])->name('favorites.destroy');
+    Route::get('/favorites', [FavoriteController::class, 'index'])->name('api.favorites.index');
+    Route::post('/favorites', [FavoriteController::class, 'store'])->name('favorites.store');
+    Route::delete('/favorites/{productId}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
 
     Route::get('/cart', [CartController::class, 'show'])->name('cart.show');
     Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
