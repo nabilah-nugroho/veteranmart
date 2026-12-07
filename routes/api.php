@@ -12,7 +12,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('throttle:api')->group(function (): void {
+Route::middleware(['web', 'throttle:api'])->group(function (): void {
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
@@ -50,9 +50,11 @@ Route::middleware(['web', 'throttle:api', 'auth', 'verified'])->group(function (
     Route::post('/reviews', [ReviewController::class, 'store']);
 
     Route::post('/reports', [ReportController::class, 'store']);
-    Route::get('/reports', [ReportController::class, 'index']);
-    Route::get('/reports/{report}', [ReportController::class, 'show']);
-    Route::patch('/reports/{report}/status', [ReportController::class, 'updateStatus']);
+    Route::middleware('admin')->group(function (): void {
+        Route::get('/reports', [ReportController::class, 'index']);
+        Route::get('/reports/{report}', [ReportController::class, 'show']);
+        Route::patch('/reports/{report}/status', [ReportController::class, 'updateStatus']);
+    });
 });
 
 Route::middleware(['web', 'throttle:api', 'auth', 'verified', 'admin'])
