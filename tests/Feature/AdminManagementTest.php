@@ -52,6 +52,31 @@ class AdminManagementTest extends TestCase
         $this->actingAs($admin)->get('/admin/laporan')->assertOk();
     }
 
+    public function test_admin_login_ignores_marketplace_destination_and_can_logout(): void
+    {
+        $admin = $this->createAdmin();
+        $this->withSession(['url.intended' => url('/cart')])
+            ->post('/login', ['email' => $admin->email, 'password' => 'password'])
+            ->assertRedirect(route('admin.dashboard'));
+
+        foreach (['/', '/produk', '/seller/products', '/cart', '/chat', '/orders', '/profile'] as $uri) {
+            $this->get($uri)->assertRedirect(route('admin.dashboard'));
+        }
+        $this->get('/admin')->assertOk()->assertSee('Keluar');
+        $this->post('/logout')->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_admin_cannot_read_or_submit_marketplace_actions(): void
+    {
+        $this->actingAs($this->createAdmin());
+        $this->getJson('/api/products')->assertForbidden();
+        $this->getJson('/api/cart')->assertForbidden();
+        $this->postJson('/api/orders/checkout')->assertForbidden();
+        $this->post('/seller/products')->assertForbidden();
+        $this->postJson('/api/conversations')->assertForbidden();
+    }
+
     public function test_admin_can_view_dashboard_summary(): void
     {
         $admin = $this->createAdmin();
