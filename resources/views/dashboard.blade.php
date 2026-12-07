@@ -2,165 +2,102 @@
 
 @section('content')
 @php
-    $user = $user ?? auth()->user();
-    $stats = $stats ?? [
-        'products_count' => 0,
-        'favorites_count' => 0,
-        'transactions_count' => 0,
-        'active_orders_count' => 0,
-        'sold_products_count' => 0,
+    $metrics = [
+        'products_count' => 'Produk Aktif',
+        'favorites_count' => 'Produk Favorit',
+        'active_orders_count' => 'Pesanan Berjalan',
+        'sold_products_count' => 'Produk Terjual',
     ];
-    $recentOrders = $recentOrders ?? [];
-
-    $isAdmin = ($user->role ?? 'user') === 'admin';
-    $catalogUrl = \Illuminate\Support\Facades\Route::has('catalog.index')
-        ? route('catalog.index')
-        : url('/produk');
-    $createProductUrl = \Illuminate\Support\Facades\Route::has('products.create')
-        ? route('products.create')
-        : (\Illuminate\Support\Facades\Route::has('seller.products.create')
-            ? route('seller.products.create')
-            : null);
-    $ordersUrl = \Illuminate\Support\Facades\Route::has('orders.index')
-        ? route('orders.index')
-        : null;
+    $statuses = [
+        'pending' => ['Menunggu', 'bg-amber-50 text-amber-800'],
+        'confirmed' => ['Dikonfirmasi', 'bg-sky-50 text-sky-800'],
+        'processing' => ['Diproses', 'bg-blue-50 text-blue-800'],
+        'completed' => ['Selesai', 'bg-green-50 text-green-800'],
+        'cancelled' => ['Dibatalkan', 'bg-red-50 text-red-800'],
+        'rejected' => ['Ditolak', 'bg-red-50 text-red-800'],
+    ];
 @endphp
 
-<div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-    {{-- Header Sambutan --}}
-    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-[#198754]">
-                Dashboard Mahasiswa UPNVJ
-            </p>
-            <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-[#212529] sm:text-3xl">
-                Halo, {{ $user->name }}
-            </h1>
-            <p class="mt-1 text-sm text-[#6C757D]">
-                {{ $isAdmin
-                    ? 'Pantau ringkasan akun dan kelola profil administrator VeteranMart.'
-                    : 'Kelola produk jualanmu, pantau aktivitas transaksi, dan perbarui data profil kampus.' }}
-            </p>
-        </div>
-
-        @if(! $isAdmin && $createProductUrl)
-            <div class="flex items-center gap-2.5">
-                <a
-                    href="{{ $createProductUrl }}"
-                    class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#198754] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#146C43]"
-                >
-                    + Jual Produk
-                </a>
-            </div>
-        @endif
-    </div>
-
-    @if(session('success'))
-        <div class="mb-6 rounded-xl border border-[#198754]/30 bg-[#EAF7EF] px-4 py-3 text-sm font-medium text-[#146C43]">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    {{-- Grid Kartu Statistik (4 Kolom Desktop, 2 Kolom Mobile) --}}
-    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <x-summary-card
-            label="Produk Aktif"
-            :value="$stats['products_count'] ?? 0"
-            stat-key="products_count"
-        />
-        <x-summary-card
-            label="Produk Favorit"
-            :value="$stats['favorites_count'] ?? 0"
-            stat-key="favorites_count"
-        />
-        <x-summary-card
-            label="Pesanan Berjalan"
-            :value="$stats['active_orders_count'] ?? 0"
-            stat-key="active_orders_count"
-        />
-        <x-summary-card
-            label="Produk Terjual"
-            :value="$stats['sold_products_count'] ?? 0"
-            stat-key="sold_products_count"
-        />
-    </div>
-
-    {{-- Bagian Bawah: Kartu Profil & Aktivitas Pesanan Terbaru --}}
-    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {{-- Kolom Kiri (5 Kolom): Kartu Profil Kamu --}}
-        <div class="lg:col-span-5">
-            <x-profile-card :user="$user" />
-        </div>
-
-        {{-- Kolom Kanan (7 Kolom): Pesanan / Aktivitas Terbaru --}}
-        <section class="rounded-2xl border border-[#DEE2E6] bg-white p-5 sm:p-6 shadow-xs lg:col-span-7">
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <h2 class="text-lg font-bold text-[#212529]">Aktivitas Transaksi Terbaru</h2>
-                    <p class="mt-0.5 text-xs text-[#6C757D]">
-                        Ringkasan 5 transaksi terakhir kamu di VeteranMart
-                    </p>
+<div class="min-h-[calc(100vh-72px)] bg-white text-[#102b20]">
+    <div class="mx-auto max-w-screen-2xl space-y-6 px-4 py-6 sm:px-8 lg:py-8">
+        <section class="flex items-center justify-between gap-3 rounded-3xl bg-[#e9f6ec] px-5 py-6 sm:px-10">
+            <div class="min-w-0">
+                <p class="text-xs font-bold uppercase tracking-wide text-[#096637] sm:text-sm">Dashboard Mahasiswa UPNVJ</p>
+                <h1 class="mt-2 text-3xl leading-tight font-extrabold tracking-tight break-words sm:text-4xl">Halo, {{ $user->name }}</h1>
+                <p class="mt-1 text-sm text-slate-600 sm:text-lg">Kelola produk dan transaksi kampusmu.</p>
+                <div class="mt-5 flex flex-wrap gap-3">
+                    <a href="{{ route('seller.products.create') }}" class="vm-btn vm-btn-primary">+ Jual Produk</a>
+                    <a href="{{ route('seller.products.index') }}" class="vm-btn vm-btn-secondary">Lihat Produk</a>
                 </div>
-                @if($ordersUrl)
-                    <a
-                        href="{{ $ordersUrl }}"
-                        class="text-sm font-semibold text-[#198754] hover:text-[#146C43] hover:underline"
-                    >
-                        Lihat semua
-                    </a>
-                @endif
             </div>
+            <img src="{{ asset('assets/image_1_c02429d4.png') }}" alt="" class="h-24 w-20 shrink-0 object-contain sm:h-44 sm:w-44 lg:mr-6 lg:h-48 lg:w-52">
+        </section>
 
-            <div class="mt-4" data-recent-orders>
-                @if(empty($recentOrders))
-                    <div class="rounded-xl border border-dashed border-[#DEE2E6] bg-[#F8FAF9] px-4 py-8 text-center">
-                        <p class="text-sm font-semibold text-[#212529]">Belum ada transaksi terbaru</p>
-                        <p class="mt-1 text-xs text-[#6C757D]">
-                            Mulai jelajahi katalog barang mahasiswa UPNVJ atau pasang produk pertamamu.
-                        </p>
-                        <a
-                            href="{{ $catalogUrl }}"
-                            class="mt-4 inline-flex min-h-[40px] items-center justify-center rounded-xl border border-[#198754] bg-white px-4 py-2 text-xs font-semibold text-[#198754] transition hover:bg-[#EAF7EF]"
-                        >
-                            Jelajahi Katalog
-                        </a>
+        @if(session('success'))
+            <x-alert type="success" :message="session('success')" />
+        @endif
+
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            @foreach ($metrics as $key => $label)
+                <x-summary-card :label="$label" :value="$stats[$key]" :stat-key="$key" />
+            @endforeach
+        </div>
+
+        <div class="grid items-stretch gap-5 lg:grid-cols-[minmax(0,2.15fr)_minmax(0,1fr)]">
+            <section class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-xl font-extrabold tracking-tight sm:text-2xl">Transaksi Terbaru</h2>
+                    <a href="{{ route('orders.index') }}" class="inline-flex items-center gap-2 text-sm font-bold text-green-800 hover:underline">Lihat semua <span aria-hidden="true">›</span></a>
+                </div>
+                <p class="mt-1 text-sm text-slate-600">Ringkasan 5 transaksi terakhir kamu di VeteranMart.</p>
+                @if ($recentOrders)
+                    <div class="mt-5 overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-[#e9f5eb]">
+                                <tr>
+                                    @foreach (['Produk', 'Jenis', 'Total', 'Status'] as $heading)
+                                        <th scope="col" class="px-3 py-3 font-bold first:rounded-l-xl last:rounded-r-xl">{{ $heading }}</th>
+                                    @endforeach
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 border-b border-slate-200">
+                                @foreach ($recentOrders as $order)
+                                    @php([$label, $color] = $statuses[$order['status']] ?? [ucfirst($order['status']), 'bg-slate-100 text-slate-700'])
+                                    <tr>
+                                        <th scope="row" class="px-3 py-4 font-bold"><a class="hover:underline" href="{{ route('orders.show', $order['id']) }}">{{ $order['product_title'] }}</a></th>
+                                        <td class="px-3 py-4"><span class="rounded-full bg-slate-100 px-2.5 py-1">{{ $order['role'] === 'seller' ? 'Penjualan' : 'Pembelian' }}</span></td>
+                                        <td class="px-3 py-4 whitespace-nowrap">Rp{{ number_format($order['total_price'], 0, ',', '.') }}</td>
+                                        <td class="px-3 py-4"><span class="rounded-full px-2.5 py-1 {{ $color }}">{{ $label }}</span></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
                 @else
-                    <div class="divide-y divide-[#DEE2E6]">
-                        @foreach($recentOrders as $order)
-                            @php
-                                $statusMap = [
-                                    'pending' => ['label' => 'Menunggu', 'class' => 'bg-amber-50 text-amber-700'],
-                                    'confirmed' => ['label' => 'Dikonfirmasi', 'class' => 'bg-sky-50 text-sky-700'],
-                                    'processing' => ['label' => 'Diproses', 'class' => 'bg-blue-50 text-blue-700'],
-                                    'completed' => ['label' => 'Selesai', 'class' => 'bg-[#EAF7EF] text-[#146C43]'],
-                                    'cancelled' => ['label' => 'Dibatalkan', 'class' => 'bg-red-50 text-red-700'],
-                                    'rejected' => ['label' => 'Ditolak', 'class' => 'bg-red-50 text-red-700'],
-                                ];
-                                $badge = $statusMap[$order['status']] ?? ['label' => ucfirst((string) $order['status']), 'class' => 'bg-gray-100 text-gray-700'];
-                            @endphp
-                            <div class="flex flex-col gap-2 py-3.5 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between">
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2">
-                                        <p class="text-xs font-semibold text-[#6C757D]">{{ $order['code'] }}</p>
-                                        <span class="rounded bg-[#F1F3F5] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#495057]">
-                                            {{ ($order['role'] ?? 'buyer') === 'seller' ? 'Penjualan' : 'Pembelian' }}
-                                        </span>
-                                    </div>
-                                    <p class="mt-0.5 truncate text-sm font-bold text-[#212529]">{{ $order['product_title'] }}</p>
-                                    <p class="text-xs text-[#6C757D]">
-                                        {{ $order['quantity'] }} item · Rp {{ number_format($order['total_price'], 0, ',', '.') }}
-                                    </p>
-                                </div>
-                                <span class="inline-flex w-fit shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold {{ $badge['class'] }}">
-                                    {{ $badge['label'] }}
-                                </span>
-                            </div>
-                        @endforeach
+                    <div class="mt-5 rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center">
+                        <p class="text-sm font-semibold">Belum ada transaksi terbaru</p>
+                        <a class="mt-2 inline-block text-sm font-bold text-green-800 hover:underline" href="{{ route('catalog.index') }}">Jelajahi Katalog</a>
                     </div>
                 @endif
-            </div>
-        </section>
+            </section>
+
+            <section class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <h2 class="text-xl font-extrabold tracking-tight sm:text-2xl">Profil Kamu</h2>
+                <div class="my-3 flex items-center gap-4">
+                    <span aria-hidden="true" class="grid size-14 shrink-0 place-items-center rounded-full bg-[#e9f5eb] text-2xl font-bold text-green-800">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                    <p class="min-w-0 font-bold break-words sm:text-lg">{{ $user->name }}</p>
+                </div>
+                <dl class="mb-4 divide-y divide-slate-200 border-y border-slate-200 text-sm">
+                    @foreach (['Fakultas' => $user->faculty, 'Program Studi' => $user->study_program] as $field => $value)
+                        <div class="grid grid-cols-[2fr_3fr] gap-3 py-2">
+                            <dt class="text-slate-600">{{ $field }}</dt>
+                            <dd class="font-medium break-words">{{ $value ?: 'Belum diisi' }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+                <a href="{{ route('profile.show') }}" class="vm-btn vm-btn-primary mt-auto w-full">Kelola Profil</a>
+            </section>
+        </div>
     </div>
 </div>
 @endsection
