@@ -51,13 +51,18 @@ class DashboardController extends Controller
      *         favorites_count: int,
      *         transactions_count: int,
      *         active_orders_count: int,
-     *         sold_products_count: int
+     *         sold_products_count: int,
+     *         average_price: float,
+     *         lowest_price: float,
+     *         highest_price: float
      *     },
      *     recent_orders: array<int, array<string, mixed>>
      * }
      */
-   private function buildSummary(User $user): array
+    private function buildSummary(User $user): array
     {
+        $priceStats = $this->calculateProductPriceStats($user);
+
         return [
             'stats' => [
                 'products_count' => $this->countActiveProducts($user),
@@ -65,8 +70,37 @@ class DashboardController extends Controller
                 'transactions_count' => $this->countTransactions($user),
                 'active_orders_count' => $this->countActiveOrders($user),
                 'sold_products_count' => $this->countSoldProducts($user),
+                'average_price' => $priceStats['average_price'],
+                'lowest_price' => $priceStats['lowest_price'],
+                'highest_price' => $priceStats['highest_price'],
             ],
             'recent_orders' => $this->fetchRecentOrders($user),
+        ];
+    }
+
+    /**
+     * @return array{average_price: float, lowest_price: float, highest_price: float}
+     */
+    private function calculateProductPriceStats(User $user): array
+    {
+        if (! Schema::hasTable('products')) {
+            return [
+                'average_price' => 0.0,
+                'lowest_price' => 0.0,
+                'highest_price' => 0.0,
+            ];
+        }
+
+        $stats = Product::query()
+            ->where('seller_id', $user->id)
+            ->where('status', 'aktif')
+            ->selectRaw('AVG(price) as avg_price, MIN(price) as min_price, MAX(price) as max_price')
+            ->first();
+
+        return [
+            'average_price' => round((float) ($stats?->avg_price ?? 0), 2),
+            'lowest_price' => (float) ($stats?->min_price ?? 0),
+            'highest_price' => (float) ($stats?->max_price ?? 0),
         ];
     }
 
