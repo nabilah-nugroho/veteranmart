@@ -64,6 +64,7 @@
 
                 {{-- Daftar foto kecil (thumbnail) kalau gambar lebih dari satu --}}
                 <div id="detail-thumbnails" class="flex gap-2 overflow-x-auto pb-1"></div>
+                <a id="detail-download-image" hidden download class="btn btn-secondary">Unduh gambar</a>
             </div>
 
             {{-- nformasi detail produk --}}

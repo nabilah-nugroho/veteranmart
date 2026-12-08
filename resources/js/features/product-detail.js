@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // galeri & informasi produk
     const mainImageEl = document.getElementById('detail-main-image');
+    const downloadImageEl = document.getElementById('detail-download-image');
     const thumbnailsEl = document.getElementById('detail-thumbnails');
     const categoryEl = document.getElementById('detail-category');
     const conditionEl = document.getElementById('detail-condition');
@@ -154,14 +155,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const primaryIndex = images.findIndex((img) => img.is_primary === true);
         const activeIndex = primaryIndex !== -1 ? primaryIndex : 0;
 
-        if (mainImageEl) {
+        function selectImage(url) {
+            if (!mainImageEl) return;
+            downloadImageEl.hidden = true;
+            downloadImageEl.removeAttribute('href');
+            mainImageEl.onload = () => {
+                const loadedUrl = new URL(mainImageEl.src);
+                if (loadedUrl.origin === window.location.origin && loadedUrl.pathname !== DEFAULT_PLACEHOLDER) {
+                    downloadImageEl.href = loadedUrl.href;
+                    downloadImageEl.hidden = false;
+                }
+            };
             mainImageEl.onerror = () => {
                 mainImageEl.onerror = null;
+                mainImageEl.onload = null;
                 mainImageEl.src = DEFAULT_PLACEHOLDER;
             };
-            mainImageEl.src = images[activeIndex].url;
+            mainImageEl.src = url;
             mainImageEl.alt = namaProduk;
         }
+        selectImage(images[activeIndex].url);
 
         if (thumbnailsEl) {
             if (images.length <= 1) {
@@ -176,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 thumbnailsEl.querySelectorAll('button[data-thumb-url]').forEach((btn) => {
                     btn.addEventListener('click', () => {
-                        if (mainImageEl) mainImageEl.src = btn.dataset.thumbUrl;
+                        selectImage(btn.dataset.thumbUrl);
                         thumbnailsEl.querySelectorAll('button').forEach((b) => b.classList.replace('border-[#127A3E]', 'border-transparent'));
                         btn.classList.replace('border-transparent', 'border-[#127A3E]');
                     });
