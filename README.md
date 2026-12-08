@@ -1,82 +1,90 @@
 # VeteranMart
 
-Marketplace untuk mahasiswa UPNVJ. Signup menerima email mahasiswa dengan format `NIM@mahasiswa.upnvj.ac.id` dan email dosen/staf `@upnvj.ac.id`. Mahasiswa dapat membeli sekaligus menjual produk.
+Proyek akhir Pemrograman Web - S1 Sains Data UPN Veteran Jakarta.
 
-## Menjalankan proyek
+VeteranMart adalah aplikasi marketplace berbasis web yang memfasilitasi
+kegiatan jual beli antar mahasiswa UPN Veteran Jakarta. Aplikasi ini
+menyediakan fitur katalog produk, manajemen produk, favorit, keranjang,
+checkout, pesanan, ulasan, chat, notifikasi, dan dashboard admin.
 
-1. Nyalakan **Apache** dan **MySQL** di XAMPP.
-2. Buat database kosong `db_veteranmart` di phpMyAdmin.
-3. Jalankan:
+## Kebutuhan
 
-```bash
-composer install
-npm install
-copy .env.example .env
-php artisan key:generate
-php artisan migrate --seed
-npm run build
-php artisan serve
-```
+- PHP 8.2 atau lebih baru dalam seri 8.x
+- Composer 2
+- MySQL (XAMPP)
+- Node.js 22.13 atau lebih baru dalam seri 22
+- npm
+- Git
 
-## pull req template
-~~~bash
-## Description
-Apa yang dikerjakan?
+## Cara Menjalankan dari Nol
 
-## Related Issue
-Closes #1
+1. Clone repository dari branch `main`.
 
-## Changes
-- [ ] Implementasi fitur
-- [ ] Testing
-- [ ] Dokumentasi
+   ```powershell
+   git clone --branch main https://github.com/nabilah-nugroho/veteranmart.git
+   cd veteranmart
+   ```
 
-## Checklist
-- [ ] Tidak ada error
-- [ ] Sudah dites
-- [ ] Siap direview
+2. Aktifkan Apache dan MySQL melalui XAMPP, kemudian buat database
+   bernama `db_veteranmart` di phpMyAdmin.
 
-~~~
+3. Salin file `.env.example` menjadi `.env`.
 
-Buka http://127.0.0.1:8000/login.
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
-## Akun dummy
+4. Sesuaikan konfigurasi database pada file `.env`.
+
+   ```dotenv
+   APP_URL=http://127.0.0.1:8000
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=db_veteranmart
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+5. Instal dependency dan siapkan aplikasi.
+
+   ```powershell
+   composer install
+   npm.cmd ci
+   php artisan key:generate
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
+
+6. Jalankan Laravel pada terminal pertama.
+
+   ```powershell
+   php artisan serve
+   ```
+
+7. Jalankan Vite pada terminal kedua.
+
+   ```powershell
+   npm.cmd run dev
+   ```
+
+8. Buka aplikasi melalui http://127.0.0.1:8000.
+
+## Akun Demo
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@upnvj.ac.id` | `password` |
-| Buyer | `2510514020@mahasiswa.upnvj.ac.id` | `password` |
-| Seller | `2510514021@mahasiswa.upnvj.ac.id` | `password` |
-| Mahasiswa 2 | `2510514022@mahasiswa.upnvj.ac.id` | `password` |
-| Dosen | `dosen@upnvj.ac.id` | `password` |
+| Buyer | 2510514020@mahasiswa.upnvj.ac.id | password |
+| Seller | 2510514021@mahasiswa.upnvj.ac.id | password |
+| Admin | admin@upnvj.ac.id | password |
 
-## Deploy
+## Pembagian Tugas
 
-Atur `APP_KEY`, `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false`, dan kredensial database dari hosting. Pastikan document root mengarah ke folder `public`, lalu build asset dengan `npm ci` dan `npm run build`. Jalankan migrasi sekaligus seed akun demo saat release pertama:
-
-```bash
-php artisan migrate --force --seed
-```
-
-Seeder aman dijalankan ulang dan akan mengatur ulang password akun demo menjadi `password`. Jangan gunakan akun demo ini sebagai akun admin untuk lingkungan produksi berisi data nyata.
-
-## File penting
-
-- `app/Http/Controllers/AuthController.php` — login dan logout.
-- `resources/views/auth/login.blade.php` — halaman login.
-- `database/seeders/DatabaseSeeder.php` — akun dummy.
-- `database/migrations/*add_role_to_users_table.php` — role admin/mahasiswa.
-- `routes/web.php` — route aplikasi.
-
-## Dokumentasi kontrak
-
-- [API Contract](docs/api-contract.md) — endpoint, request, response, status code, dan hak akses.
-- [Database Contract](docs/database-contract.md) — tabel, relasi, constraint, dan aturan integritas data.
-
-## Reset database
-
-```bash
-php artisan migrate:fresh --seed
-```
-
-> Jangan commit `.env`; gunakan `.env.example` sebagai template.
+| Nama | NIM | Bagian yang dikerjakan |
+|---|---|---|
+| Nabilah Nur Aisyah Nugroho (Ketua) | 2510514020 | Kerangka proyek, autentikasi, otorisasi, migration tabel produk (VMART 2), Product Controller dan Route (VMART 4), model dan relasi produk (VMART 7), integrasi seluruh fitur (VMART 10), chat buyer dan seller (VMART 18), backend notifikasi (VMART 19), seeder, design system, landing page, code review, penggabungan PR, dan bug fixing. |
+| Nazla Aliza Pasya | 2510514002 | Validasi input produk (VMART 5), fitur Produk Saya dan manajemen gambar produk (VMART 15). |
+| Jelli Wanti Eriska Pardosi | 2510514010 | Transaksi dan meeting points (VMART 11), katalog dan detail produk (VMART 14). |
+| Muhammad Diyar Razaqa Aditya | 2510514031 | Category Controller dan Route (VMART 3), fitur produk favorit (VMART 8), dashboard dan profil pengguna (VMART 13). |
+| Ananda Darryl Putra Ardianti | 2510514028 | Migration, model, dan seeder kategori (VMART 1), orders, order items, reviews, dan reports (VMART 12), favorit, cart, checkout, order, dan review (VMART 16), lonceng notifikasi marketplace (VMART 20). |
+| Raissa Ariya Antya | 2510514011 | Fitur gambar produk (VMART 6), keamanan ownership, eager loading, dan integrasi Product Controller (VMART 9), admin dashboard dan manajemen data (VMART 17). |
