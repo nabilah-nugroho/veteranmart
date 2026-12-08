@@ -8,6 +8,11 @@
         'active_orders_count' => 'Pesanan Berjalan',
         'sold_products_count' => 'Produk Terjual',
     ];
+    $priceMetrics = [
+        'average_price' => 'Harga Rata-rata',
+        'lowest_price' => 'Harga Terendah',
+        'highest_price' => 'Harga Tertinggi',
+    ];
     $statuses = [
         'pending' => ['Menunggu', 'bg-amber-50 text-amber-800'],
         'confirmed' => ['Dikonfirmasi', 'bg-sky-50 text-sky-800'],
@@ -40,6 +45,16 @@
         <div class="grid grid-cols-1 min-[320px]:grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             @foreach ($metrics as $key => $label)
                 <x-summary-card :label="$label" :value="$stats[$key]" :stat-key="$key" />
+            @endforeach
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+            @foreach ($priceMetrics as $key => $label)
+                <x-summary-card
+                    :label="$label"
+                    :value="'Rp' . number_format((float) ($stats[$key] ?? 0), 0, ',', '.')"
+                    :stat-key="$key"
+                />
             @endforeach
         </div>
 
