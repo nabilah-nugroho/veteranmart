@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/'/g, apos);
     }
 
-    // Pastikan URL gambar aman (hanya izinkan http, https, atau path relatif '/')
+    // memeriksa alamat gambar dan Pastikan URL gambar aman 
     function sanitizeImageUrl(url) {
         const raw = String(url ?? '').trim();
         if (!raw) return DEFAULT_PLACEHOLDER;
@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
     }
 
-    // Ambil daftar kategori untuk dropdown
+    // Mengisi pilihan kategori 
     async function loadCategories() {
         if (!categorySelect) return;
         try {

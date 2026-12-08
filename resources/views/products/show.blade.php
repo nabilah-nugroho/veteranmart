@@ -7,6 +7,7 @@
     <title>Detail Produk - VeteranMart</title>
     @vite(['resources/css/app.css','resources/css/features/catalog.css','resources/js/app.js', 'resources/js/features/product-detail.js', 'resources/js/features/transactions.js'])
 </head>
+
 <body class="bg-gray-50 text-gray-800 overflow-x-hidden">
     @auth
         <x-dashboard-navbar />
@@ -23,6 +24,7 @@
     @endauth
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
         {{-- Tombol kembali ke katalog --}}
         <div>
             <a href="/produk" class="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl text-sm font-semibold text-gray-600 hover:text-[#127A3E] hover:bg-white transition">
@@ -60,11 +62,11 @@
                     >
                 </div>
 
-                {{-- Daftar foto kecil (thumbnail) jika gambar lebih dari satu --}}
+                {{-- Daftar foto kecil (thumbnail) kalau gambar lebih dari satu --}}
                 <div id="detail-thumbnails" class="flex gap-2 overflow-x-auto pb-1"></div>
             </div>
 
-            {{-- Kolom Kanan / Bawah (Mobile): Informasi detail produk --}}
+            {{-- nformasi detail produk --}}
             <div class="flex flex-col space-y-4">
                 {{-- Kategori dan kondisi barang --}}
                 <div class="flex items-center gap-2 text-xs font-semibold">

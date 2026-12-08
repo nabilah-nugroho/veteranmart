@@ -51,7 +51,7 @@
             Gagal memuat daftar produk. Silakan muat ulang halaman beberapa saat lagi.
         </div>
 
-        {{-- Animasi loading saat mengambil data --}}
+        {{-- Animasi loading saat ambil data --}}
         <div id="catalog-loading">
             <x-catalog-loading />
         </div>
