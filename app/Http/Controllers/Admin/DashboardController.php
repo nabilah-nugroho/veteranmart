@@ -7,7 +7,6 @@ use App\Models\Category;
 use App\Models\MeetingPoint;
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\Report;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 
@@ -39,17 +38,7 @@ class DashboardController extends Controller
                 ],
                 'orders' => [
                     'total' => Order::count(),
-                ],
-                'reports' => [
-                    'total' => Report::count(),
-                    'pending' => Report::where('status', 'pending')->count(),
-                    'reviewed' => Report::where('status', 'reviewed')->count(),
-                    'resolved' => Report::where('status', 'resolved')->count(),
-                ],
-                'recent_reports' => Report::with(['reporter:id,name', 'product:id,title', 'reportedUser:id,name'])
-                    ->latest()
-                    ->take(5)
-                    ->get(),
+                ]
             ],
         ]);
     }

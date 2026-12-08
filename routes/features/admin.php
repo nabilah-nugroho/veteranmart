@@ -4,7 +4,6 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MeetingPointController;
 use App\Http\Controllers\Admin\ProductController;
-use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,14 +17,11 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::view('/produk', 'admin.products.index')->name('products.index');
         Route::view('/kategori', 'admin.categories.index')->name('categories.index');
         Route::view('/meeting-point', 'admin.meeting-points.index')->name('meeting-points.index');
-        Route::view('/laporan', 'admin.reports.index')->name('reports.index');
-        Route::get('/laporan/{report}', fn (int $report) => view('admin.reports.show', ['reportId' => $report]))->name('reports.show');
 
         Route::redirect('/users', '/admin/pengguna');
         Route::redirect('/products', '/admin/produk');
         Route::redirect('/categories', '/admin/kategori');
         Route::redirect('/meeting-points', '/admin/meeting-point');
-        Route::redirect('/reports', '/admin/laporan');
     });
 
 // Endpoint API Admin (menggunakan session web auth + admin middleware)
@@ -52,7 +48,4 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::match(['put', 'patch'], '/meeting-points/{meetingPoint}', [MeetingPointController::class, 'update'])->name('meeting-points.update');
         Route::delete('/meeting-points/{meetingPoint}', [MeetingPointController::class, 'destroy'])->name('meeting-points.destroy');
         
-        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('/reports/{report}', [ReportController::class, 'show'])->name('reports.show');
-        Route::patch('/reports/{report}/status', [ReportController::class, 'updateStatus'])->name('reports.update-status');
         });

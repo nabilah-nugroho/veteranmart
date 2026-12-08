@@ -5,7 +5,6 @@
         ['label' => 'Produk', 'route' => 'admin.products.index', 'pattern' => 'admin.products.*', 'icon' => 'cube'],
         ['label' => 'Kategori', 'route' => 'admin.categories.index', 'pattern' => 'admin.categories.*', 'icon' => 'cube'],
         ['label' => 'Meeting point', 'route' => 'admin.meeting-points.index', 'pattern' => 'admin.meeting-points.*', 'icon' => 'pin'],
-        ['label' => 'Laporan', 'route' => 'admin.reports.index', 'pattern' => 'admin.reports.*', 'icon' => 'cube'],
     ];
 @endphp
 
