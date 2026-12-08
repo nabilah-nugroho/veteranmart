@@ -23,7 +23,7 @@
 
 <section id="why-veteranmart" class="overflow-x-clip bg-white pb-20 pt-16 md:pb-24 md:pt-20">
   <div class="mx-auto max-w-[680px] px-6 text-center">
-    <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
+    <h2 class="text-2xl min-[320px]:text-3xl font-bold tracking-tight sm:text-4xl">
       <span class="text-[#111827]">Why </span>
   <span class="bg-gradient-to-r from-[#0B5D32] via-[#199653] to-[#75C99A] bg-clip-text text-transparent">
       Veteranmart?
@@ -50,8 +50,8 @@
         </div>
       </button>
 
-      <div class="flex w-full max-w-[660px] shrink-0 flex-col items-center gap-6 rounded-2xl border border-[#34D399] bg-white px-6 py-8 shadow-[0_0_28px_rgba(52,211,153,0.22)] transition-all duration-200 sm:flex-row sm:gap-8 sm:px-10 sm:py-10">
-        <div class="flex w-40 shrink-0 items-center justify-center sm:w-48">
+      <div class="flex w-full max-w-[660px] shrink-0 flex-col items-center gap-6 rounded-2xl border border-[#34D399] bg-white px-3 min-[320px]:px-6 py-8 shadow-[0_0_28px_rgba(52,211,153,0.22)] transition-all duration-200 sm:flex-row sm:gap-8 sm:px-10 sm:py-10">
+        <div class="flex w-40 max-w-full shrink-0 items-center justify-center sm:w-48">
           <img
             data-carousel-image
             src="{{ $slides[1]['image'] }}"

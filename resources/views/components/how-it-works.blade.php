@@ -22,14 +22,14 @@
 @endphp
 
 <section id="how-it-works" class="relative mt-6">
-  <div class="max-w-[1100px] mx-auto px-6 relative z-20 -mb-7 sm:-mb-9">
+  <div class="max-w-[1100px] mx-auto px-3 min-[320px]:px-6 relative z-20 -mb-7 sm:-mb-9">
     <h2 class="how-it-works-outline text-[38px] sm:text-[50px] lg:text-[56px] font-extrabold tracking-tight leading-none select-none">
       How It Works?
     </h2>
   </div>
 
   <div class="how-it-works-surface pt-14 pb-16 md:pt-16 md:pb-20">
-    <div class="max-w-[1040px] mx-auto px-6 relative z-10">
+    <div class="max-w-[1040px] mx-auto px-3 min-[320px]:px-6 relative z-10">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
         <div class="md:col-span-5 flex justify-center">
           <img
@@ -41,7 +41,7 @@
 
         <div class="md:col-span-7 space-y-5">
           @foreach ($steps as $step)
-            <div class="bg-white rounded-xl border border-[#374151]/35 px-6 py-4 sm:px-7 sm:py-5 shadow-sm flex items-center gap-5">
+            <div class="bg-white rounded-xl border border-[#374151]/35 px-6 py-4 sm:px-7 sm:py-5 shadow-sm flex items-center gap-5 max-[320px]:flex-col max-[320px]:items-start max-[320px]:gap-2 max-[320px]:px-3">
               <div class="w-10 h-10 flex items-center justify-center text-[#127A3E] shrink-0">
                 @if ($step['icon'] === 'explore')
                   <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

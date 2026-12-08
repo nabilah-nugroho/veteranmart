@@ -53,6 +53,19 @@
     display: none;
   }
 
+  .chat-shell.is-chat-open {
+    position: fixed;
+    inset: 72px 0 auto;
+    height: calc(100dvh - 72px);
+    min-height: 0;
+    border-radius: 0;
+    z-index: 20;
+  }
+
+  [data-chat-form] {
+    padding-bottom: max(.75rem, env(safe-area-inset-bottom));
+  }
+
   .chat-shell:not(.is-chat-open) [data-chat-panel] {
     display: none;
   }

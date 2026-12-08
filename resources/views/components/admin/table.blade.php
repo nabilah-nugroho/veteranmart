@@ -26,7 +26,7 @@
         </div>
 
         @isset($footer)
-            <div class="px-5 py-3 border-t border-gray-100 bg-gray-50/40">
+            <div class="px-3 sm:px-5 py-3 [&>div]:flex-wrap [&>div]:gap-2 border-t border-gray-100 bg-gray-50/40">
                 {{ $footer }}
             </div>
         @endisset

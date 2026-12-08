@@ -11,9 +11,9 @@
     class="relative"
     style="background: radial-gradient(circle at 76% 52%, rgba(169, 224, 154, 0.34) 0%, rgba(169, 224, 154, 0.1) 34%, rgba(255, 255, 255, 0) 62%);"
   >
-    <div class="max-w-[1060px] mx-auto px-6 pt-16 pb-12 md:pt-24 md:pb-20 relative">
+    <div class="max-w-[1060px] mx-auto px-3 min-[320px]:px-6 pt-16 pb-12 md:pt-24 md:pb-20 relative">
       <div class="max-w-[540px] relative z-10">
-        <h1 class="text-[32px] sm:text-[40px] lg:text-[42px] font-bold leading-[1.2] tracking-tight text-[#578A40]">
+        <h1 class="text-2xl min-[320px]:text-[32px] sm:text-[40px] lg:text-[42px] font-bold leading-[1.2] tracking-tight text-[#578A40]">
           Everything You Need,<br />
           Right Around Campus!
         </h1>
@@ -39,7 +39,7 @@
   </div>
 
   <div class="relative z-10 bg-[#DAE9D7] border-t border-b border-[#74B45E] py-12 md:py-14">
-    <div class="max-w-[980px] mx-auto px-6">
+    <div class="max-w-[980px] mx-auto px-3 min-[320px]:px-6">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
         @foreach ($stats as $stat)
           <x-stat-card :value="$stat['value']" :label="$stat['label']" />

@@ -30,11 +30,11 @@
         {{-- Header Profil --}}
         <div class="border-b border-[#DEE2E6] bg-gradient-to-r from-[#198754] to-[#146C43] px-6 py-7 text-white">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-center gap-4">
+                <div class="flex min-w-0 items-center gap-3 sm:gap-4">
                     <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl font-extrabold text-white ring-2 ring-white/30">
                         {{ strtoupper(mb_substr($user->name, 0, 1)) }}
                     </div>
-                    <div>
+                    <div class="min-w-0 [overflow-wrap:anywhere]">
                         <div class="flex flex-wrap items-center gap-2">
                             <h1 class="text-xl font-extrabold sm:text-2xl">{{ $user->name }}</h1>
                             <span class="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold text-white">

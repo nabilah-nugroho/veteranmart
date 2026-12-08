@@ -44,7 +44,7 @@
 
             <div data-chat-content class="hidden min-h-0 flex-1 flex-col">
                 <header class="flex items-center gap-3 border-b border-[#E7F0EA] px-3 py-3 sm:px-5">
-                    <button data-chat-back type="button" class="vm-btn vm-btn-secondary chat-back-button min-h-11 min-w-11 px-2 lg:hidden" aria-label="Kembali ke percakapan">
+                    <button data-chat-back type="button" class="vm-btn vm-btn-secondary chat-back-button min-h-11 min-w-11 px-2 md:hidden" aria-label="Kembali ke percakapan">
                         <span aria-hidden="true">←</span>
                     </button>
                     <div class="min-w-0 flex-1">

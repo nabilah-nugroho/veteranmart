@@ -30,7 +30,7 @@
 
             <span
                 data-notif-badge
-                class="hidden absolute -top-0.5 -right-0.5 inline-flex min-w-[20px] h-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-semibold leading-none text-white"
+                class="hidden absolute -top-0.5 -right-0.5 min-w-[20px] h-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-semibold leading-none text-white"
                 aria-live="polite"
             >
                 0

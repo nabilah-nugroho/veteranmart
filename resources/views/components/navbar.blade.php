@@ -21,11 +21,11 @@
     >
 
       {{-- Main Navbar --}}
-      <div class="max-w-[1280px] mx-auto px-6 lg:px-10 h-[72px] flex items-center justify-between gap-8">
+      <div class="max-w-[1280px] mx-auto px-3 min-[320px]:px-6 lg:px-10 h-[72px] flex items-center justify-between gap-2 md:gap-8">
 
         <x-brand-logo
           href="{{ route('landing') }}#home"
-          class="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#127A3E] rounded-lg"
+          class="shrink-0 max-[279px]:[&>span]:sr-only focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#127A3E] rounded-lg"
         />
 
         {{-- Desktop Navigation --}}
@@ -79,7 +79,7 @@
       <div
         id="mobile-menu-panel"
         data-mobile-menu-panel
-        class="hidden md:hidden border-t border-[#E5E7EB] bg-white px-6 py-4 space-y-3"
+        class="hidden max-h-[calc(100dvh-76px)] overflow-y-auto md:hidden border-t border-[#E5E7EB] bg-white px-6 py-4 space-y-3"
       >
         <nav aria-label="Mobile navigation" class="flex flex-col gap-1">
           @foreach ($navLinks as $item)

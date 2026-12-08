@@ -13,10 +13,10 @@
 @endphp
 
 <header class="sticky top-0 z-40 border-b border-[#D4E8DB] bg-white">
-    <div class="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-6 lg:px-10">
-        <x-brand-logo href="{{ route('dashboard') }}" class="shrink-0" />
+    <div class="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 xl:px-10">
+        <x-brand-logo href="{{ route('dashboard') }}" class="shrink-0 max-[319px]:[&>span]:sr-only" />
 
-        <nav aria-label="Navigasi dashboard" class="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Navigasi dashboard" class="hidden items-center gap-1 xl:flex">
             @foreach ($links as $link)
                 <a
                     href="{{ route($link['route']) }}"
@@ -50,7 +50,7 @@
             </div>
         @endif
 
-        <div class="hidden items-center gap-3 lg:flex">
+        <div class="hidden items-center gap-3 xl:flex">
             <div class="text-right">
                 <p class="max-w-40 truncate text-sm font-bold text-[#173D29]">{{ $currentUser?->name ?? 'Pengguna' }}</p>
                 <p class="text-xs capitalize text-[#6B8B7B]">{{ $currentUser?->role ?? 'user' }}</p>
@@ -68,7 +68,7 @@
             aria-expanded="false"
             aria-controls="dashboard-mobile-menu"
             aria-label="Buka menu dashboard"
-            class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[#173D29] hover:bg-[#F5FAF6] lg:hidden"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[#173D29] hover:bg-[#F5FAF6] xl:hidden"
         >
             <svg data-mobile-menu-icon="open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M4 6h16M4 12h16M4 18h16" />
@@ -79,7 +79,7 @@
         </button>
     </div>
 
-    <div id="dashboard-mobile-menu" data-mobile-menu-panel class="hidden border-t border-[#D4E8DB] bg-white px-6 py-4 lg:hidden">
+    <div id="dashboard-mobile-menu" data-mobile-menu-panel class="hidden max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-[#D4E8DB] bg-white px-6 py-4 xl:hidden">
         <nav aria-label="Navigasi mobile dashboard" class="grid gap-1">
             @foreach ($links as $link)
                 <a

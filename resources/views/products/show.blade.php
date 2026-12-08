@@ -67,7 +67,7 @@
             </div>
 
             {{-- nformasi detail produk --}}
-            <div class="flex flex-col space-y-4">
+            <div class="flex min-w-0 flex-col space-y-4 [overflow-wrap:anywhere]">
                 {{-- Kategori dan kondisi barang --}}
                 <div class="flex items-center gap-2 text-xs font-semibold">
                     <span id="detail-category" class="px-2.5 py-1 rounded-md bg-green-50 text-[#127A3E]">
@@ -117,7 +117,7 @@
                 </div>
 
                 {{-- Tombol aksi utama & favorit --}}
-                <div class="pt-2 flex items-center gap-3 mt-auto">
+                <div class="pt-2 flex flex-wrap items-center gap-3 mt-auto">
                   <span id="detail-chat"><x-chat.start-button :product-id="$productId" /></span>
                     @auth
                         <x-favorite-button :product-id="$productId" :is-favorite="auth()->user()->favorites()->whereKey($productId)->exists()" />

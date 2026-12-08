@@ -20,7 +20,7 @@
         <div class="flex-1 flex flex-col md:flex-row max-w-7xl w-full mx-auto">
             <x-admin.sidebar />
 
-            <main class="flex-1 px-6 py-6 md:px-10 md:py-8 min-w-0">
+            <main class="flex-1 px-4 sm:px-6 py-6 [overflow-wrap:anywhere] md:px-10 md:py-8 min-w-0">
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
                     <div>
                         <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ $title }}</h1>
