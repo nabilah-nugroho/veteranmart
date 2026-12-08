@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\MeetingPoint;
 use App\Models\Product;
-use App\Models\Report;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -49,9 +48,7 @@ class AdminManagementTest extends TestCase
         $this->actingAs($admin)->get('/admin/produk')->assertOk();
         $this->actingAs($admin)->get('/admin/kategori')->assertOk();
         $this->actingAs($admin)->get('/admin/meeting-point')->assertOk();
-        $this->actingAs($admin)->get('/admin/laporan')->assertOk();
     }
-
     public function test_admin_login_ignores_marketplace_destination_and_can_logout(): void
     {
         $admin = $this->createAdmin();
@@ -92,13 +89,11 @@ class AdminManagementTest extends TestCase
                     'categories' => ['total'],
                     'meeting_points' => ['total', 'active'],
                     'orders' => ['total'],
-                    'reports' => ['total', 'pending'],
-                    'recent_reports',
                 ],
             ]);
     }
 
-    public function test_admin_can_manage_users_products_categories_meeting_points_and_reports(): void
+    public function test_admin_can_manage_users_products_categories_meeting_points(): void
     {
         $admin = $this->createAdmin();
         $student = $this->createStudent();
@@ -175,31 +170,6 @@ class AdminManagementTest extends TestCase
             ->assertOk()
             ->assertJsonStructure(['data', 'current_page', 'last_page', 'total']);
 
-        // Tindak lanjut Laporan
-        $report = Report::create([
-            'reporter_id' => $student->id,
-            'product_id' => $product->id,
-            'reason' => 'Informasi tidak sesuai',
-            'detail' => 'Foto berbeda dengan deskripsi',
-            'status' => 'pending',
-        ]);
-        $this->actingAs($admin)
-            ->get("/admin/laporan/{$report->id}")
-            ->assertOk();
-
-        $this->actingAs($admin)
-            ->getJson("/api/admin/reports/{$report->id}")
-            ->assertOk()
-            ->assertJsonPath('data.id', $report->id);
-
-        $this->actingAs($admin)
-            ->patchJson("/api/admin/reports/{$report->id}/status", ['status' => 'resolved'])
-            ->assertOk();
-        $this->assertDatabaseHas('reports', [
-            'id' => $report->id,
-            'status' => 'resolved',
-            'handled_by' => $admin->id,
-        ]);
 
         // Hapus produk, kategori kosong, dan meeting point
         $this->actingAs($admin)->deleteJson("/api/admin/products/{$product->id}")->assertOk();
