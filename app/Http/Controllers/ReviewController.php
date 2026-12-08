@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Review;
+use App\Notifications\MarketplaceNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ReviewController extends Controller
 {
@@ -73,6 +75,11 @@ class ReviewController extends Controller
             'rating' => (int) $validated['rating'],
             'comment' => $validated['comment'] ?? null,
         ]);
+        DB::afterCommit(fn () => $order->seller->notify(new MarketplaceNotification(
+            'review_received',
+            "Anda mendapat ulasan baru untuk pesanan {$order->code}.",
+            route('orders.show', $order, false).'#order-review-section',
+        )));
 
         return response()->json([
             'message' => 'Review berhasil ditambahkan.',

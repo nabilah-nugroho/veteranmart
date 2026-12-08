@@ -88,7 +88,7 @@ class ConversationController extends Controller
         $this->ensureParticipant($request, $conversation);
 
         if ((int) $message->sender_id !== (int) $request->user()->id) {
-            $message->update(['read_at' => now()]);
+            $conversation->markReceivedMessagesRead($request->user(), [$message->id], now());
         }
 
         return response()->json(['message' => 'Pesan ditandai sudah dibaca.']);

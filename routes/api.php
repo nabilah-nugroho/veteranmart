@@ -6,6 +6,7 @@ use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\MeetingPointController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
@@ -19,6 +20,9 @@ Route::middleware(['web', 'throttle:api'])->group(function (): void {
 });
 
 Route::middleware(['web', 'throttle:api', 'auth', 'verified'])->group(function (): void {
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'read']);
+
     Route::get('/favorites', [FavoriteController::class, 'index'])->name('api.favorites.index');
     Route::post('/favorites', [FavoriteController::class, 'store'])->name('favorites.store');
     Route::delete('/favorites/{productId}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');

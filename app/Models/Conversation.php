@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class Conversation extends Model
 {
@@ -53,5 +55,19 @@ class Conversation extends Model
     public function lastMessage(): HasOne
     {
         return $this->hasOne(Message::class)->latestOfMany();
+    }
+
+    public function markReceivedMessagesRead(User $reader, array $messageIds, Carbon $readAt): void
+    {
+        if ($messageIds === []) {
+            return;
+        }
+
+        DB::transaction(function () use ($reader, $messageIds, $readAt) {
+            $this->messages()->whereKey($messageIds)->where('sender_id', '!=', $reader->id)
+                ->whereNull('read_at')->update(['read_at' => $readAt]);
+            $reader->unreadNotifications()->where('type', 'message_received')
+                ->whereIn('data->message_id', $messageIds)->update(['read_at' => $readAt]);
+        });
     }
 }

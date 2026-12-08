@@ -231,8 +231,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (conversationId) {
-            const conversation = conversations.find((item) => Number(item.id) === Number(conversationId));
-            if (conversation) await selectConversation(conversation, { updateUrl: false });
+            try {
+                const listed = conversations.find((item) => Number(item.id) === Number(conversationId));
+                const conversation = listed ?? (await apiFetch(`/api/conversations/${encodeURIComponent(conversationId)}`)).data;
+                await selectConversation(conversation, { updateUrl: false });
+            } catch (error) {
+                showError(error.message || 'Percakapan gagal dibuka.');
+            }
         }
     }
 

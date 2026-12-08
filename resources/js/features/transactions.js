@@ -735,5 +735,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (pageName === 'cart') initCartPage();
   if (pageName === 'checkout') initCheckoutPage();
   if (pageName === 'orders-index') initOrdersIndexPage();
-  if (pageName === 'orders-show') initOrderShowPage(pageRoot);
+  if (pageName === 'orders-show') {
+    initOrderShowPage(pageRoot).then(() => {
+      if (window.location.hash === '#order-review-section') {
+        document.getElementById('order-review-section')?.scrollIntoView();
+      }
+    });
+  }
 });

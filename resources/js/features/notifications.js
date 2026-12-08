@@ -2,37 +2,6 @@
 
 const POLL_INTERVAL_MS = 30000;
 
-// Samakan dengan contoh JSON vmart19; tidak aktif jika data-use-fixture="false".
-const VMART19_FIXTURE = {
-  unread_count: 4,
-  data: [
-    {
-      id: '1',
-      type: 'order',
-      message: 'Pesanan baru masuk pada toko Anda.',
-      url: '/orders/1',
-      read_at: null,
-      created_at: '2026-12-08T02:00:00Z',
-    },
-    {
-      id: '2',
-      type: 'review',
-      message: 'Pembeli memberikan ulasan baru pada produk.',
-      url: '/products/1#reviews',
-      read_at: null,
-      created_at: '2026-12-08T01:30:00Z',
-    },
-    {
-      id: '3',
-      type: 'chat',
-      message: 'Anda menerima pesan baru di percakapan.',
-      url: '/chats/1',
-      read_at: '2026-12-08T01:00:00Z',
-      created_at: '2026-12-08T01:00:00Z',
-    },
-  ],
-};
-
 function getCsrfToken() {
   const meta = document.querySelector('meta[name="csrf-token"]');
   if (meta && meta.content) return meta.content;
@@ -56,7 +25,6 @@ function createNotificationController(root) {
   const endpoint = root.dataset.notificationsEndpoint || '/api/notifications';
   const readTemplate =
     root.dataset.readEndpointTemplate || '/api/notifications/__ID__/read';
-  const allowFixture = root.dataset.useFixture === 'true';
 
   let isOpen = false;
   let isFetching = false;
@@ -157,16 +125,7 @@ function createNotificationController(root) {
     }
 
     try {
-      let payload;
-      try {
-        payload = await fetchNotificationsFromApi();
-      } catch (apiError) {
-        if (allowFixture) {
-          payload = VMART19_FIXTURE;
-        } else {
-          throw apiError;
-        }
-      }
+      const payload = await fetchNotificationsFromApi();
 
       const items = Array.isArray(payload?.data) ? payload.data : [];
       const unreadCount =
@@ -239,7 +198,7 @@ function createNotificationController(root) {
 
       const data = await res.json().catch(() => ({}));
 
-      item.read_at = data?.read_at || new Date().toISOString();
+      item.read_at = data?.data?.read_at || new Date().toISOString();
       const nextUnread =
         typeof data?.unread_count === 'number'
           ? data.unread_count

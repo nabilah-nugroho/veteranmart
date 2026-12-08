@@ -4,7 +4,6 @@
         class="relative inline-flex items-center"
         data-notifications-endpoint="/api/notifications"
         data-read-endpoint-template="/api/notifications/__ID__/read"
-        data-use-fixture="{{ app()->environment('production') ? 'false' : 'true' }}"
     >
         <button
             type="button"

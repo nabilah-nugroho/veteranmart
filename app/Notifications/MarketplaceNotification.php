@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use DateTimeInterface;
 use Illuminate\Notifications\Notification;
 
 class MarketplaceNotification extends Notification
@@ -11,6 +12,7 @@ class MarketplaceNotification extends Notification
         private readonly string $message,
         private readonly string $url,
         private readonly ?int $messageId = null,
+        private readonly ?DateTimeInterface $readAt = null,
     ) {}
 
     public function via(object $notifiable): array
@@ -21,6 +23,11 @@ class MarketplaceNotification extends Notification
     public function databaseType(object $notifiable): string
     {
         return $this->type;
+    }
+
+    public function initialDatabaseReadAtValue(object $notifiable): ?DateTimeInterface
+    {
+        return $this->readAt;
     }
 
     public function toDatabase(object $notifiable): array

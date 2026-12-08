@@ -6,6 +6,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\Product;
+use App\Notifications\MarketplaceNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -135,6 +136,11 @@ class OrderController extends Controller
                 $loadedOrder = $order->fresh(['buyer', 'seller', 'meetingPoint', 'items.product']);
                 $loadedOrder->total_price = (int) $loadedOrder->total_price;
                 $orders[] = $loadedOrder;
+                DB::afterCommit(fn () => $loadedOrder->seller->notify(new MarketplaceNotification(
+                    'order_created',
+                    "Pesanan baru {$loadedOrder->code} menunggu konfirmasi Anda.",
+                    route('orders.show', $loadedOrder, false),
+                )));
             }
 
             $cart->items()->delete();
@@ -209,6 +215,16 @@ class OrderController extends Controller
         }
 
         DB::transaction(function () use ($order, $nextStatus, $currentStatus) {
+            if ($nextStatus === $currentStatus) {
+                return;
+            }
+
+            $changed = Order::whereKey($order->id)->where('status', $currentStatus)->update(['status' => $nextStatus]);
+            if (! $changed) {
+                abort_unless($order->fresh()?->status === $nextStatus, 409, 'Status pesanan sudah berubah.');
+                return;
+            }
+
             if (
                 in_array($nextStatus, ['cancelled', 'rejected'], true) &&
                 ! in_array($currentStatus, ['cancelled', 'rejected', 'completed'], true)
@@ -221,7 +237,13 @@ class OrderController extends Controller
                 }
             }
 
-            $order->update(['status' => $nextStatus]);
+            if ($currentStatus === 'pending' && $nextStatus === 'confirmed') {
+                DB::afterCommit(fn () => $order->buyer->notify(new MarketplaceNotification(
+                    'order_confirmed',
+                    "Pesanan {$order->code} sudah diterima penjual.",
+                    route('orders.show', $order, false),
+                )));
+            }
         });
 
         return response()->json([

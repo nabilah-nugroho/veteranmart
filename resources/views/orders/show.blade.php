@@ -71,7 +71,7 @@
             <div id="order-items-list" class="space-y-2"></div>
         </div>
 
-        <div id="order-review-section" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <div id="order-review-section" class="scroll-mt-20 grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
             <x-review-list />
             <div id="order-review-form-wrap" class="tx-hidden">
                 <x-review-form />

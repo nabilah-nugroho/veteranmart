@@ -44,6 +44,12 @@
             @endif
         </nav>
 
+        @if ($currentUser && $currentUser->role !== 'admin' && $currentUser->hasVerifiedEmail())
+            <div class="ml-auto shrink-0">
+                <x-notification-bell />
+            </div>
+        @endif
+
         <div class="hidden items-center gap-3 lg:flex">
             <div class="text-right">
                 <p class="max-w-40 truncate text-sm font-bold text-[#173D29]">{{ $currentUser?->name ?? 'Pengguna' }}</p>
