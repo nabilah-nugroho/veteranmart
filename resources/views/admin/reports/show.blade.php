@@ -6,9 +6,9 @@
         </a>
     </x-slot:action>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200/90 p-6 space-y-5">
-            <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:p-6">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200/90 p-3 sm:p-6 space-y-5">
+            <div class="flex flex-wrap gap-2 items-center justify-between border-b border-gray-100 pb-4">
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Kode Laporan</p>
                     <h2 id="detail-code" class="mt-0.5 text-lg font-extrabold text-gray-900">Memuat...</h2>
@@ -50,7 +50,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/90 p-6 h-fit">
+        <div class="bg-white rounded-xl border border-gray-200/90 p-3 sm:p-6 h-fit">
             <h3 class="text-sm font-extrabold text-gray-900">Tindak Lanjut</h3>
             <p class="mt-1 text-xs text-gray-500">Ubah status setelah meninjau bukti laporan.</p>
 

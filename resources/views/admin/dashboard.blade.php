@@ -11,30 +11,18 @@
     </div>
 
     <div class="mt-6 bg-white rounded-xl border border-gray-200/90 overflow-hidden">
-        <div class="px-5 py-4 flex items-center justify-between border-b border-gray-100">
+        <div class="px-4 py-4 flex flex-wrap gap-2 items-center justify-between border-b border-gray-100">
             <h2 class="text-sm font-bold text-gray-900">Laporan terbaru</h2>
             <a href="{{ route('admin.reports.index') }}" class="text-xs font-bold text-[#127A3E] hover:underline">
                 Lihat semua →
             </a>
         </div>
 
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-100 text-xs">
-                <thead class="bg-gray-50/90">
-                    <tr>
-                        <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-400">Kode / Produk</th>
-                        <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-400">Alasan</th>
-                        <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-400">Status</th>
-                        <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-400">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody id="recent-reports-body" class="divide-y divide-gray-100 bg-white">
-                    <tr>
+        <x-admin.table :headers="['Kode / Produk', 'Alasan', 'Status', 'Aksi']" tbodyId="recent-reports-body">
+            <tr>
                         <td colspan="4" class="px-5 py-8 text-center text-gray-400">Memuat laporan terbaru...</td>
                     </tr>
-                </tbody>
-            </table>
-        </div>
+        </x-admin.table>
     </div>
 
     @push('scripts')

@@ -2,14 +2,14 @@
 
 <div>
     @isset($toolbar)
-        <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="mb-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3">
             {{ $toolbar }}
         </div>
     @endisset
 
     <div class="bg-white rounded-xl border border-gray-200/90 overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200/80 text-xs">
+            <table style="@foreach($headers as $header)--column-{{ $loop->iteration }}: '{{ $header }}'; @endforeach" class="admin-data-table min-w-full divide-y divide-gray-200/80 text-xs">
                 <thead class="bg-gray-50/90">
                     <tr>
                         @foreach ($headers as $header)
@@ -26,7 +26,7 @@
         </div>
 
         @isset($footer)
-            <div class="px-3 sm:px-5 py-3 [&>div]:flex-wrap [&>div]:gap-2 border-t border-gray-100 bg-gray-50/40">
+            <div class="px-3 sm:px-5 py-3 [&>div]:flex-wrap [&>div]:gap-2 [&_div]:flex-wrap [&_button]:min-h-10 border-t border-gray-100 bg-gray-50/40">
                 {{ $footer }}
             </div>
         @endisset

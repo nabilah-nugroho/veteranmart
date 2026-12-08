@@ -48,6 +48,35 @@
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
+@media (width < 48rem) {
+  .admin-data-table, .admin-data-table tbody { display: block; }
+  .admin-data-table thead { @apply sr-only; }
+  .admin-data-table tr {
+    display: grid;
+    gap: .65rem;
+    padding: 1rem;
+  }
+  .admin-data-table td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .admin-data-table td:not([colspan])::before {
+    display: block;
+    margin-bottom: .125rem;
+    color: #52645b;
+    font-weight: 600;
+  }
+  .admin-data-table td:nth-child(1):not([colspan])::before { content: var(--column-1); }
+  .admin-data-table td:nth-child(2)::before { content: var(--column-2); }
+  .admin-data-table td:nth-child(3)::before { content: var(--column-3); }
+  .admin-data-table td:nth-child(4)::before { content: var(--column-4); }
+  .admin-data-table td .flex { flex-wrap: wrap; }
+  .admin-data-table td :is(button, a) { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
 @media (width < 40rem) {
   .dashboard-orders,
   .dashboard-orders tbody {

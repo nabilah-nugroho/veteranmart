@@ -10,11 +10,20 @@
 @endphp
 
 <aside id="admin-sidebar" class="w-full md:w-56 shrink-0 pt-6 md:pt-8 px-4 md:pl-8 md:pr-2">
-    <p class="px-3 mb-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+    <details class="rounded-xl border border-gray-200 md:hidden">
+        <summary class="cursor-pointer p-3 text-sm font-bold text-green-800">Menu admin</summary>
+        <nav aria-label="Menu admin" class="grid gap-1 p-2">
+            @foreach ($navItems as $item)
+                <a href="{{ route($item['route']) }}" @if(request()->routeIs($item['pattern'])) aria-current="page" @endif
+                   class="rounded-lg px-3 py-3 text-sm aria-[current=page]:bg-green-50">{{ $item['label'] }}</a>
+            @endforeach
+        </nav>
+    </details>
+    <p class="hidden md:block px-3 mb-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">
         Admin Workspace
     </p>
 
-    <nav class="flex md:flex-col gap-1 overflow-x-auto pb-2 md:pb-0">
+    <nav class="hidden md:flex md:flex-col gap-1 overflow-x-auto pb-2 md:pb-0">
         @foreach ($navItems as $item)
             @php $active = request()->routeIs($item['pattern']); @endphp
             <a href="{{ route($item['route']) }}"
