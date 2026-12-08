@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductSeeder extends Seeder
@@ -79,6 +80,78 @@ class ProductSeeder extends Seeder
                     'condition' => $index % 3 === 0 ? 'baru' : 'bekas',
                     'status' => $index % 10 === 0 ? 'terjual' : 'aktif',
                 ],
+            );
+        }
+
+        $demoProducts = [
+            [
+                'title' => 'Bakso Goreng',
+                'category' => 'Makanan & Minuman',
+                'description' => 'Bakso goreng renyah dengan saus, cocok untuk camilan di kampus.',
+                'price' => 15000,
+                'stock' => 20,
+                'image' => 'bakso-goreng.png',
+            ],
+            [
+                'title' => 'ScamShield',
+                'category' => 'Jasa',
+                'description' => 'Layanan pelaporan dan verifikasi penipuan digital berbasis komunitas.',
+                'price' => 100000,
+                'stock' => 1,
+                'image' => 'scamshield.png',
+            ],
+            [
+                'title' => 'Photocard K-pop',
+                'category' => 'Aksesoris',
+                'description' => 'Photocard K-pop untuk koleksi dan hadiah.',
+                'price' => 25000,
+                'stock' => 10,
+                'image' => 'photocard-kpop.png',
+                'seller_email' => '2510514021@mahasiswa.upnvj.ac.id',
+            ],
+        ];
+
+        foreach ($demoProducts as $demoProduct) {
+            $demoSellerId = isset($demoProduct['seller_email'])
+                ? User::where('email', $demoProduct['seller_email'])->value('id')
+                : $seller->id;
+
+            if (! $demoSellerId) {
+                $this->command?->warn("Penjual untuk {$demoProduct['title']} belum tersedia.");
+                continue;
+            }
+
+            $product = Product::updateOrCreate(
+                ['slug' => Str::slug($demoProduct['title']) . '-demo'],
+                [
+                    'seller_id' => $demoSellerId,
+                    'category_id' => Category::where('name', $demoProduct['category'])->value('id'),
+                    'title' => $demoProduct['title'],
+                    'description' => $demoProduct['description'],
+                    'price' => $demoProduct['price'],
+                    'stock' => $demoProduct['stock'],
+                    'condition' => 'baru',
+                    'status' => 'aktif',
+                ],
+            );
+
+            $sourceImage = public_path('images/products/' . $demoProduct['image']);
+            if (! is_file($sourceImage)) {
+                $this->command?->warn("Gambar untuk {$demoProduct['title']} belum tersedia.");
+                continue;
+            }
+
+            $path = 'products/' . $demoProduct['image'];
+            if (! Storage::disk('public')->exists($path)) {
+                Storage::disk('public')->put(
+                    $path,
+                    file_get_contents($sourceImage),
+                );
+            }
+
+            $product->images()->firstOrCreate(
+                ['path' => $path],
+                ['is_primary' => ! $product->images()->exists()],
             );
         }
     }
