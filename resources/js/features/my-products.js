@@ -147,6 +147,10 @@ async function initProductForm() {
                         ? '<span class="badge-primary">Gambar Utama</span>' 
                         : `<button type="button" class="btn btn-sm btn-set-primary" data-id="${img.id}">Jadikan Utama</button>`
                     }
+                    ${img.download_url 
+                        ? `<a href="${escapeHtml(img.download_url)}" download class="btn btn-sm btn-secondary">Unduh Foto</a>` 
+                        : ''
+                    }
                     <button type="button" class="btn btn-sm btn-danger btn-delete-img" data-id="${img.id}">Hapus</button>
                 </div>
             </div>

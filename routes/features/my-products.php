@@ -21,9 +21,10 @@ Route::middleware(['auth', 'verified'])->prefix('seller/products')->name('seller
     Route::put('/{product}', [ProductController::class, 'update'])->name('update');
     Route::delete('/{product}', [ProductController::class, 'destroy'])->name('destroy');
 
-    // Manajemen Gambar Produk (Upload, Hapus, Primary)
+    // Manajemen Gambar Produk (Upload, Hapus, Primary, Download)
     Route::get('/{product}/images', [ProductImageController::class, 'index'])->name('images.index');
     Route::patch('/{product}/images/{image}/primary', [ProductImageController::class, 'primary'])->name('images.primary');
     Route::post('/{product}/images', [ProductImageController::class, 'store'])->name('images.store');
+    Route::get('/{product}/images/{image}/download', [ProductImageController::class, 'download'])->name('images.download');
     Route::delete('/{product}/images/{image}', [ProductImageController::class, 'destroy'])->name('images.destroy');
 });
