@@ -112,10 +112,13 @@ Tampilkan landing page. Operator siap di tab PowerShell untuk langkah berikutnya
 
 **PowerShell · jalankan saat diminta dosen, setelah memastikan koneksi ke `db_veteranmart` lokal dan data lama boleh dihapus.** Tunggu migrasi dan seeder selesai sebelum membuka Tinker. Kalau ada error, jangan lanjut ke count.
 
+
 ```powershell
 php artisan migrate:fresh --seed
 ```
-
+git pull origin main
+php artisan storage:link
+php artisan db:seed --class=ProductSeeder
 ```powershell
 php artisan tinker
 ```
