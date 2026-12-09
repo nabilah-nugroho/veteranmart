@@ -82,7 +82,7 @@ checkout, pesanan, ulasan, chat, notifikasi, dan dashboard admin.
 
 | Nama | NIM | Bagian yang dikerjakan |
 |---|---|---|
-| Nabilah Nur Aisyah Nugroho (Ketua) | 2510514020 | Kerangka proyek, autentikasi, otorisasi, migration tabel produk (VMART 2), Product Controller dan Route (VMART 4), model dan relasi produk (VMART 7), integrasi seluruh fitur (VMART 10), chat buyer dan seller (VMART 18), backend notifikasi (VMART 19), seeder, design system, landing page, code review, penggabungan PR, dan bug fixing. |
+| Nabilah Nur Aisyah Nugroho (Ketua) | 2510514020 | Kerangka proyek, autentikasi, otorisasi, chat buyer dan seller (VMART 18), backend notifikasi (VMART 19), seeder, design system, landing page, code review, penggabungan PR, dan bug fixing.  migration tabel produk (VMART 2), Product Controller dan Route (VMART 4), model dan relasi produk (VMART 7), integrasi seluruh fitur (VMART 10), |
 | Nazla Aliza Pasya | 2510514002 | Validasi input produk (VMART 5), fitur Produk Saya dan manajemen gambar produk (VMART 15). |
 | Jelli Wanti Eriska Pardosi | 2510514010 | Transaksi dan meeting points (VMART 11), katalog dan detail produk (VMART 14). |
 | Muhammad Diyar Razaqa Aditya | 2510514031 | Category Controller dan Route (VMART 3), fitur produk favorit (VMART 8), dashboard dan profil pengguna (VMART 13). |
