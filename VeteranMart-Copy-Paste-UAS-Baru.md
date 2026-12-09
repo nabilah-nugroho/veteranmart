@@ -1,4 +1,4 @@
-# VeteranMart | Cheat Sheet Copy-Paste Demo UAS (5:40)
+# VeteranMart | Panduan Copy-Paste Demo UAS (5:40)
 
 Pakai urutan pembicara di naskah terakhir. Salin **isi blok kode saja**, tanpa pagar Markdown atau prompt terminal. Untuk blok Tinker dengan beberapa baris, jalankan baris demi baris; dua blok hitung query masing-masing sudah berupa satu baris. **PowerShell** untuk `php artisan` dan `git`; **Tinker** untuk PHP. Biarkan Tinker terbuka sampai bagian Raissa. Gunakan tab PowerShell lain untuk Git.
 
@@ -6,7 +6,7 @@ Pakai urutan pembicara di naskah terakhir. Salin **isi blok kode saja**, tanpa p
 
 Lakukan di laptop utama **dan** cadangan. Persiapan ini tidak menjalankan migrasi atau seeder. [README VeteranMart](https://github.com/nabilah-nugroho/veteranmart#menjalankan-proyek) adalah acuan dependensi; waktu migrasi mengikuti instruksi dosen.
 
-### 1. Cek alat dan clone branch main
+### 1. Cek alat dan clone branch main (kalau belum ada clone)
 
 **PowerShell** di folder tempat mau menyimpan project:
 
@@ -27,7 +27,7 @@ git branch --show-current
 git log -1 --oneline
 ```
 
-Pastikan hasilnya **main** dan commit terakhir sama di kedua laptop. Kalau folder `veteranmart-uas` sudah ada, jangan dihapus; gunakan nama folder baru atau masuk ke clone yang memang mau dipakai.
+Pastikan hasilnya **main** dan commit terakhir sama di kedua laptop. Kalau sudah punya clone, **nggak perlu clone lagi**. Masuk ke folder yang berisi `artisan`, cek `git status` dan `git branch --show-current`. Kalau sudah di `main`, working tree bersih, dan perlu update, jalankan `git pull --ff-only origin main`. Kalau Git menolak, jangan pakai force.
 
 ### 2. Instal dependensi dan buat .env lokal
 
@@ -164,7 +164,7 @@ $u->favorites()->detach($p->id);
 $u->favorites()->whereKey($p->id)->exists();
 ```
 
-**Browser ·** buka dashboard mahasiswa → logout → buka alamat dashboard lagi di **profil yang baru logout**, bukan profil admin/seller. Tunjukkan redirect ke login. Jika buyer dipakai lagi untuk chat, siapkan login ulang.
+**Browser ·** buka **Dashboard Mahasiswa** → tunjukkan **jumlah produk (`count`), harga rata-rata (`avg`), harga terendah (`min`), dan harga tertinggi (`max`)** yang tampil. Baru logout → buka alamat dashboard lagi di **profil yang baru logout**, bukan profil admin/seller. Tunjukkan redirect ke login. Jika buyer dipakai lagi untuk chat, siapkan login ulang.
 
 ```text
 http://127.0.0.1:8000/dashboard
@@ -182,9 +182,9 @@ Buka katalog → pilih produk → tunjukkan harga, stok, penjual, dan lokasi pil
 - Edit stok/harga **tanpa mengganti judul/atribut unik** → simpan → hapus produk sementara yang baru dibuat.
 - Pakai produk seller lain yang tidak dihapus: unggah JPG kecil → tunjukkan fotonya → coba JPG di atas 2 MB → tunjukkan penolakan → klik tautan unduh untuk foto yang berhasil diunggah.
 
-## 03:50–04:40 | Raissa: ringkasan dan query sebelum/sesudah `with()`
+## 03:50–04:40 | Raissa: Dashboard Admin dan query sebelum/sesudah `with()`
 
-**Browser ·** tunjukkan empat angka yang benar-benar tampil: jumlah produk, harga rata-rata, minimum, dan maksimum. Buka halaman ringkasan yang kelompokmu sudah cek. Jangan mengganti bukti halaman ini dengan angka perkiraan.
+**Browser ·** buka **Dashboard Admin** dari profil admin. Setelah itu, pindah ke Tinker untuk membandingkan jumlah query. Empat angka ringkasan sudah ditunjukkan Diyar.
 
 **Tinker · sebelum eager loading. Salin satu baris utuh.**
 
@@ -202,7 +202,7 @@ Bacakan **dua angka yang muncul**, bukan angka hafalan. Dengan lima produk berka
 
 ## 04:40–05:40 | Nabilah: chat, notifikasi, GitHub, penutup
 
-1. Di buyer, buka produk dan kirim chat singkat. Tunjukkan pesan dan notifikasinya dari akun seller.
+1. Di buyer, buka produk dan kirim chat singkat. Di akun seller, buka lonceng dulu untuk menunjukkan notifikasi belum dibaca, lalu buka chat untuk menunjukkan pesannya.
 2. Tampilkan GitHub **Branches** → satu **PR yang disetujui anggota lain**.
 3. Buka **PowerShell**, bukan Tinker, dari root repo. Salin:
 
